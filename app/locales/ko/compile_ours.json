@@ -1,0 +1,16 @@
+{
+  "compile_ours.help.android_jar": "SDK Platform 35의 android.jar",
+  "compile_ours.help.d8": "Build Tools의 d8 (옆에 aapt2가 있어야 해요)",
+  "compile_ours.help.description": "이미지에 넣을 우리 프로그램과 앱을 컴파일하고 서명해요. 배포본을 만드는 사람만 써요.",
+  "compile_ours.help.hw_test_keystore": "점검 앱 서명 키(PKCS12). 없으면 만들고 암호는 옆의 <키>.pass에 둬요 (기본 work/keys/npay-hwtest.p12)",
+  "compile_ours.help.kotlinc": "Kotlin 2.1.21 컴파일러",
+  "compile_ours.help.ndk": "Android NDK r27c 폴더",
+  "compile_ours.help.ota_key": "업데이트에 서명할 키(PEM). 없으면 멈춰요. 처음이면 ota_keys.py로 만들고, 다음 빌드에도 같은 키를 써요 (기본 work/keys/ota.pem)",
+  "compile_ours.help.ota_url": "업데이트를 올릴 HTTPS 주소. GitHub 릴리즈면 https://github.com/<계정>/<저장소>/releases/latest/download/",
+  "compile_ours.help.ota_version": "이 빌드의 버전(정수). 단말은 더 큰 버전만 받아요. 기본은 지금 시각(UTC 연월일시분)이에요",
+  "compile_ours.help.out": "결과를 둘 새 폴더 (기본 prebuilt)",
+  "compile_ours.ota.bad_url": "쓸 수 없는 주소예요: {url}. https://로 시작하고 로그인 정보나 ?, #이 없어야 해요.",
+  "compile_ours.ota.bad_version": "쓸 수 없는 버전이에요: {version}. 1부터 16자리까지의 정수를 적어 주세요.",
+  "compile_ours.ota.no_key": "업데이트 서명 키가 없어요: {path}. 무선 업데이트가 든 빌드를 이미 설치한 단말이 있으면 그때 쓴 ota.pem을 이 자리에 둬요. 다른 키로 만들면 그 단말은 업데이트를 받지 못해요. 처음이면 python app/scripts/ota_keys.py \"{path}\"로 만들어요.",
+  "compile_ours.out_exists": "이미 있는 폴더예요: {path}. 지우거나 다른 폴더를 정해 주세요."
+}

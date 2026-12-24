@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/choices"
+    android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"
+    android:visibility="invisible">
+
+    <LinearLayout style="@style/Card">
+        <LinearLayout style="@style/Head">
+            <TextView style="@style/Head.Name" android:text="@string/where" />
+            <TextView android:id="@+id/place_note" style="@style/Head.Value" />
+        </LinearLayout>
+        <GridLayout android:id="@+id/places" style="@style/Options" android:columnCount="@integer/option_columns" />
+    </LinearLayout>
+
+    <LinearLayout style="@style/Card">
+        <LinearLayout style="@style/Head">
+            <TextView style="@style/Head.Name" android:text="@string/color" />
+            <TextView android:id="@+id/color_note" style="@style/Head.Value" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/palette" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:clipChildren="false" android:orientation="vertical">
+            <GridLayout android:id="@+id/zones" style="@style/Options" android:columnCount="2" />
+            <GridLayout android:id="@+id/swatches" style="@style/Options" android:columnCount="@integer/swatch_columns" />
+            <TextView style="@style/Label.Soft" android:layout_marginTop="12dp" android:text="@string/hue" />
+            <SeekBar android:id="@+id/hue" style="@style/Bar.Color" android:contentDescription="@string/hue" android:max="359" />
+            <TextView style="@style/Label.Soft" android:layout_marginTop="12dp" android:text="@string/depth" />
+            <SeekBar android:id="@+id/depth" style="@style/Bar.Color" android:contentDescription="@string/depth" android:max="100" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout style="@style/Card">
+        <LinearLayout style="@style/Head">
+            <TextView style="@style/Head.Name" android:text="@string/brightness" />
+            <TextView android:id="@+id/level_value" style="@style/Head.Value" />
+        </LinearLayout>
+        <SeekBar android:id="@+id/level" style="@style/Bar.Plain" android:contentDescription="@string/brightness" android:max="100"
+            android:min="1" />
+    </LinearLayout>
+
+    <LinearLayout style="@style/Card">
+        <LinearLayout style="@style/Head">
+            <TextView style="@style/Head.Name" android:text="@string/effect" />
+            <TextView android:id="@+id/effect_note" style="@style/Head.Value" />
+        </LinearLayout>
+        <GridLayout android:id="@+id/effects" style="@style/Options" android:columnCount="@integer/option_columns" />
+        <LinearLayout style="@style/Head" android:layout_marginTop="16dp">
+            <TextView style="@style/Head.Name" android:text="@string/speed" />
+            <TextView android:id="@+id/speed_value" style="@style/Head.Value" />
+        </LinearLayout>
+        <SeekBar android:id="@+id/speed" style="@style/Bar.Plain" android:contentDescription="@string/speed" android:max="100" />
+    </LinearLayout>
+
+    <LinearLayout style="@style/Card">
+        <TextView style="@style/Head.Name" android:text="@string/when" />
+        <TextView style="@style/Label.Soft" android:layout_marginTop="2dp" android:text="@string/shown_now" />
+        <RadioGroup android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp">
+            <RadioButton android:id="@+id/always" style="@style/Row" android:text="@string/always" />
+            <RadioButton android:id="@+id/screen_on" style="@style/Row" android:text="@string/screen_on" />
+            <RadioButton android:id="@+id/screen_off" style="@style/Row" android:text="@string/screen_off" />
+        </RadioGroup>
+        <Switch android:id="@+id/quiet" style="@style/Label" android:layout_marginTop="8dp" android:minHeight="48dp"
+            android:saveEnabled="false" android:text="@string/quiet" />
+        <TextView android:id="@+id/quiet_detail" style="@style/Label.Soft" android:layout_marginTop="-8dp" />
+        <LinearLayout android:id="@+id/times" style="@style/Options" android:orientation="horizontal">
+            <Button android:id="@+id/from" style="@style/Time" />
+            <Button android:id="@+id/until" style="@style/Time" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

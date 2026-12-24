@@ -1,0 +1,50 @@
+; npay-ir: watches camera 0 (mono/IR) through the camera service availability callbacks and is the
+; only writer of the IR LED brightness node. It runs as system in its own domain, apart from npay-reader.
+(type npay_ir)
+(roletype object_r npay_ir)
+(roletype r npay_ir)
+(typeattributeset domain (npay_ir))
+(typeattributeset coredomain (npay_ir))
+(type npay_ir_exec)
+(roletype object_r npay_ir_exec)
+(typeattributeset exec_type (npay_ir_exec))
+(typeattributeset system_file_type (npay_ir_exec))
+(typeattributeset file_type (npay_ir_exec))
+(type npay_ir_led)
+(roletype object_r npay_ir_led)
+(typeattributeset fs_type (npay_ir_led))
+(typeattributeset sysfs_type (npay_ir_led))
+
+(allow init npay_ir_exec (file (getattr open read execute map)))
+(allow init npay_ir (process (transition siginh rlimitinh)))
+(typetransition init npay_ir_exec process npay_ir)
+(allow npay_ir npay_ir_exec (file (getattr open read execute entrypoint map)))
+
+; LED node: init hands it to system at boot, and only npay_ir may write it.
+(allow init npay_ir_led (file (getattr setattr)))
+(allow npay_ir sysfs_type (dir (search)))
+(allow npay_ir sysfs_type (lnk_file (read)))
+(allow npay_ir npay_ir_led (file (getattr open read write)))
+(genfscon sysfs {{ led }}brightness (u object_r npay_ir_led ((s0) (s0))))
+
+; Camera service: look it up, register a listener, and take its status callbacks (binder_use + binder_call
+; both ways).
+(allow npay_ir servicemanager (binder (call transfer)))
+(allow servicemanager npay_ir (binder (call transfer)))
+(allow servicemanager npay_ir (dir (search)))
+(allow servicemanager npay_ir (file (read open)))
+(allow servicemanager npay_ir (process (getattr)))
+(allow npay_ir cameraserver_service (service_manager (find)))
+(allow npay_ir cameraserver (binder (call transfer)))
+(allow cameraserver npay_ir (binder (call transfer)))
+(allow npay_ir cameraserver (fd (use)))
+(allow cameraserver npay_ir (fd (use)))
+(allow cameraserver npay_ir (process (getattr)))
+
+; Since Android 15 the camera NDK asks the virtual device manager (in system_server) for the device context
+; before it lists cameras. With the lookup denied it kept waiting for the service and never registered
+; (2026-12-20 on a device: avc denied find virtualdevice_native).
+(allow npay_ir virtual_device_native_service (service_manager (find)))
+(allow npay_ir system_server (binder (call transfer)))
+(allow system_server npay_ir (binder (call transfer)))
+(allow npay_ir system_server (fd (use)))

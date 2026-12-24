@@ -1,0 +1,13 @@
+{
+  "ota_keys.created": "무선 업데이트의 서명 키를 만들었어요: {path}. 이 파일이 있는 사람은 단말에 어떤 시스템이든 올릴 수 있고, 잃어버리면 PC로만 업데이트할 수 있어요. 다른 곳에도 안전하게 보관해 주세요.",
+  "ota_keys.exists": "이미 있는 키는 바꾸지 않아요: {path}. 이 키로 만든 빌드를 설치한 단말은 이 키의 업데이트만 받아요.",
+  "ota_keys.help.description": "무선 업데이트의 서명 키를 만들거나, 쓰던 키를 제자리에 둬요. 키마다 단말이 보는 서버 폴더가 달라서, 이미 설치한 단말이 있으면 새로 만들지 말고 그때 쓴 키를 써요.",
+  "ota_keys.help.from": "새로 만들지 않고 이 키 파일을 복사해요",
+  "ota_keys.help.id": "--from의 키가 이 값(빌드의 manifest.json에 있는 ota.key)과 같을 때만 복사해요",
+  "ota_keys.help.path": "키를 둘 파일 (산출물 폴더의 keys/ota.pem)",
+  "ota_keys.id_alone": "--id는 --from과 함께 써요.",
+  "ota_keys.kept": "쓰던 서명 키를 {path}에 복사했어요.",
+  "ota_keys.missing": "파일이 없어요: {path}",
+  "ota_keys.not_key": "업데이트 서명 키로 쓸 수 없는 파일이에요: {path}. 빌드할 때 만든 ota.pem을 골라 주세요.",
+  "ota_keys.other": "빌드를 만들 때 쓴 키가 아니에요: {path}. 그때 쓴 ota.pem을 골라 주세요."
+}

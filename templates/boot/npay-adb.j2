@@ -1,0 +1,13 @@
+#!/system/bin/sh
+# Root-side ADB defaults: no network ADB. Runs as root in our npay_boot domain (templates/boot/npay-boot.cil), before
+# npay-defaults (which turns USB debugging on or off).
+
+# Logs of an earlier diagnostic build (templates/boot/npay-bootlog). This build is not one, so give the space back.
+[ -e /system/bin/npay-bootlog ] || rm -rf /metadata/npay-log
+
+# Wired ADB only; the USB-C switch follows USB debugging through npay-usb (npay-defaults.rc). The stock vendor opens TCP 5555 on userdebug builds (service.adb.tcp.port), which
+# lets anyone on the network in without authorization; close it and restart adbd if it is already
+# listening.
+setprop service.adb.tcp.port 0
+[ "$(getprop init.svc.adbd)" = running ] && setprop ctl.restart adbd
+exit 0

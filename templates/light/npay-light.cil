@@ -1,0 +1,39 @@
+; npay-light shows the colors that Settings > LED lighting asks for. The LED types are in reader.cil, because npay-reader
+; uses the same LEDs. The platform already lets a coredomain service have a socket from init and read the properties of the
+; screen and the time zone.
+(type npay_light)
+(roletype object_r npay_light)
+(roletype r npay_light)
+(typeattributeset domain (npay_light))
+(typeattributeset coredomain (npay_light))
+(type npay_light_exec)
+(roletype object_r npay_light_exec)
+(typeattributeset exec_type (npay_light_exec))
+(typeattributeset system_file_type (npay_light_exec))
+(type npay_light_data)
+(roletype object_r npay_light_data)
+(typeattributeset data_file_type (npay_light_data))
+(typeattributeset core_data_file_type (npay_light_data))
+(type npay_light_socket)
+(roletype object_r npay_light_socket)
+(typeattributeset coredomain_socket (npay_light_socket))
+(typeattributeset file_type (npay_light_exec npay_light_data npay_light_socket))
+
+(allow init npay_light_exec (file (getattr open read execute map)))
+(allow init npay_light (process (transition siginh rlimitinh)))
+(typetransition init npay_light_exec process npay_light)
+(allow npay_light npay_light_exec (file (getattr open read execute entrypoint map)))
+(allow npay_light npay_light_data (dir (search write add_name remove_name)))
+(allow npay_light npay_light_data (file (create open read write rename unlink)))
+(allow npay_light npay_led (file (open read write lock)))
+(allow npay_light npay_led_limit (file (open read)))
+
+; Only the lighting app and shell. A privileged app built for Android 16 or older runs as priv_app_36, not as priv_app, and
+; priv_app_all is both. Apps have MLS categories (s0:c...) and the service has none: the platform's mlsconstrain asks for a
+; trusted object at the socket file and a trusted subject at the connection.
+(allow priv_app_all npay_light_socket (sock_file (write)))
+(allow priv_app_all npay_light (unix_stream_socket (connectto)))
+(allow shell npay_light_socket (sock_file (write)))
+(allow shell npay_light (unix_stream_socket (connectto)))
+(typeattributeset mlstrustedsubject (npay_light))
+(typeattributeset mlstrustedobject (npay_light_socket))

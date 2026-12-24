@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ram_plus_selection_change_description">Choose how much to compress and keep in RAM at most. Storage space is not used.</string>
+    <string name="ram_plus_selection_change_description_phone">Compresses what apps have not used for a while and keeps it in RAM. Storage space is not used.\n\nThe size is the most it can hold, counted before compression. Nothing is set aside: what is kept takes up about a third of its size in RAM.\n\nChoose 4 GB to keep more apps open. When turned off, it works with 2 GB.</string>
+    <string name="ram_plus_selection_change_description_tablet">Compresses what apps have not used for a while and keeps it in RAM. Storage space is not used.\n\nThe size is the most it can hold, counted before compression. Nothing is set aside: what is kept takes up about a third of its size in RAM.\n\nChoose 4 GB to keep more apps open. When turned off, it works with 2 GB.</string>
+    <string name="ram_plus_restart_dialog_title">Restart the device?</string>
+    <string name="ram_plus_restart_dialog_message">To change the size of RAM Plus, the device needs to restart.</string>
+    <string name="ram_plus_restart_dialog_message_tablet">To change the size of RAM Plus, the device needs to restart.</string>
+    <string name="ram_plus_turn_off_dialog_message">To turn off RAM Plus, the device needs to restart. It then works with 2 GB.</string>
+    <string name="ram_plus_turn_off_dialog_message_tablet">To turn off RAM Plus, the device needs to restart. It then works with 2 GB.</string>
+    <string name="ram_plus_turn_on_dialog_message">To turn on RAM Plus, the device needs to restart.</string>
+    <string name="ram_plus_turn_on_dialog_message_tablet">To turn on RAM Plus, the device needs to restart.</string>
+</resources>

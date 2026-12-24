@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Samsung's package manager skips system apps that are not in an allowed-system-preload list.
+     npay-ota only listens to the app of the first user, so other users do not get it. -->
+<config>
+    <allowed-system-preload package="kr.npay.connect.update" />
+    <initial-package-state package="kr.npay.connect.update" stopped="false" />
+    <install-in-user-type package="kr.npay.connect.update">
+        <install-in user-type="SYSTEM" />
+    </install-in-user-type>
+</config>

@@ -1,0 +1,17 @@
+{
+  "dialog.ask_title": "Confirm",
+  "dialog.choose_many_title": "Choose several",
+  "dialog.choose_title": "Choose",
+  "dialog.multi_count": "{count} selected",
+  "dialog.multi_count.none": "Select at least one",
+  "dialog.multi_first": "Starts with: {name}",
+  "dialog.multi_search": "Search",
+  "dialog.password_title": "Administrator password",
+  "dialog.path_file": "File…",
+  "dialog.path_folder": "Folder…",
+  "dialog.path_title": "Path",
+  "dialog.path_zip": "zip…",
+  "dialog.path_zip_filter": "Backup zip (*.zip)",
+  "dialog.value_title": "Input",
+  "dialog.warning_title": "Warning"
+}

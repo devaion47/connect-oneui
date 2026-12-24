@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">LED lighting</string>
+    <string name="summary">Color · brightness · effects</string>
+    <string name="keywords">RGB, mood light, lamp, glow, neon, light color, card reader light</string>
+    <string name="back">Back</string>
+
+    <string name="on">On</string>
+    <string name="off">Off</string>
+    <string name="unlit">Off</string>
+    <string name="taken">In use by another app</string>
+
+    <string name="no_answer">Couldn\'t connect to the lights</string>
+    <string name="failed">Couldn\'t change the lights</string>
+    <string name="problem_detail">Trying again automatically. If this message stays for more than a minute, restart the device.</string>
+
+    <string name="where">Where to light up</string>
+    <string name="swipe">Swipe slot</string>
+    <string name="chip">Chip slot</string>
+    <string name="both_same">Both, same color</string>
+    <string name="both_different">Both, two colors</string>
+    <string name="swipe_only">Swipe slot only</string>
+    <string name="chip_only">Chip slot only</string>
+    <string name="uses_both">This effect uses both slots</string>
+
+    <string name="color">Color</string>
+    <string name="own_colors">Rainbow brings its own colors</string>
+    <string name="red">Red</string>
+    <string name="orange">Orange</string>
+    <string name="yellow">Yellow</string>
+    <string name="lime">Lime</string>
+    <string name="green">Green</string>
+    <string name="teal">Teal</string>
+    <string name="sky">Sky blue</string>
+    <string name="blue">Blue</string>
+    <string name="purple">Purple</string>
+    <string name="pink">Pink</string>
+    <string name="warm_white">Warm white</string>
+    <string name="white">White</string>
+    <string name="hue">Hue</string>
+    <string name="depth">Color depth</string>
+    <string name="brightness">Brightness</string>
+
+    <string name="effect">Effect</string>
+    <string name="steady">Steady</string>
+    <string name="steady_detail">Stays on</string>
+    <string name="breathe">Breathe</string>
+    <string name="breathe_detail">Gently brightens and dims</string>
+    <string name="blink">Blink</string>
+    <string name="blink_detail">Turns on and off</string>
+    <string name="heartbeat">Heartbeat</string>
+    <string name="heartbeat_detail">Beats twice, then rests</string>
+    <string name="candle">Candle</string>
+    <string name="candle_detail">Flickers like a flame</string>
+    <string name="rainbow">Rainbow</string>
+    <string name="rainbow_detail">Passes through every color</string>
+    <string name="alternate">Alternate</string>
+    <string name="alternate_detail">The slots take turns</string>
+    <string name="blend">Two colors</string>
+    <string name="blend_detail">To the opposite color and back</string>
+    <string name="blend_detail_different">The slots trade colors</string>
+    <string name="needs_both">Turn on both slots to use them all</string>
+    <string name="speed">Speed</string>
+    <string name="no_speed">Steady has no speed</string>
+
+    <string name="when">When to light up</string>
+    <string name="always">Always</string>
+    <string name="screen_on">Only while the screen is on</string>
+    <string name="screen_off">Only while the screen is off</string>
+    <string name="quiet">Turn off at night</string>
+    <string name="quiet_detail">Keeps the lights off during the hours you set.</string>
+    <string name="quiet_never">Both times are the same, so the lights don\'t turn off. Change one of them.</string>
+    <string name="quiet_from">Turn off at</string>
+    <string name="quiet_until">Turn back on at</string>
+    <string name="shown_now">The lights stay on while you are on this screen, so you can see your changes.</string>
+</resources>

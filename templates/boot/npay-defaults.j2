@@ -1,0 +1,47 @@
+#!/system/bin/sh
+{% from "boot/_options.j2" import options with context %}
+# This board has no battery. The health HAL reports "absent, 0 %, unplugged", which the settings and
+# quick settings screens show as 0 %. Present a battery that stays at 100 % and is not charging, so
+# no charging indicator is shown either. The override lasts until reboot, so it is applied on every
+# boot.
+# The order matters: a present battery at 0 % that is not charging makes BatteryService shut the
+# device down, so the level goes up before the battery is declared present.
+cmd battery set level 100
+cmd battery set ac 0
+cmd battery set status 3
+cmd battery set -f present 1
+
+# npay-adb gets the same values and runs before this script.
+{{ options("build", "adb", "screen") }}
+# USB debugging, over USB only: npay-adb (root) closes the stock vendor's unauthenticated TCP 5555,
+# and npay-usb moves the USB-C switch whenever USB debugging is turned on or off.
+# What this boot does to USB debugging: 1 turn it on, 0 turn it off, empty: keep the user's choice.
+# The build only sets the starting state of a new build; after that, USB debugging turned on or
+# off in Settings stays across reboots. "always" is the exception and turns it on at every boot.
+ADB_SET=
+case "$NPAY_ADB" in
+    always) ADB_SET=1 ;;
+    *) [ "$(settings get global npay_adb_build)" != "$NPAY_BUILD" ] && ADB_SET=0 ;;
+esac
+if [ "$ADB_SET" = 1 ]; then
+    settings put global development_settings_enabled 1
+    settings put global adb_enabled 1
+elif [ "$ADB_SET" = 0 ]; then
+    settings put global adb_enabled 0
+fi
+settings put global npay_adb_build "$NPAY_BUILD"
+
+# Hardware test app. It is installed as a normal app, once per build, so the
+# user can uninstall it and it stays uninstalled until a new build. -g grants its runtime permissions.
+# A newer copy the user installed (same signing key) is kept: pm refuses the downgrade.
+if [ "$(settings get global npay_hwtest_build)" != "$NPAY_BUILD" ]; then
+    pm install -r -g {{ hw_test_apk }} >/dev/null 2>&1
+    settings put global npay_hwtest_build "$NPAY_BUILD"
+fi
+
+# Defaults applied once, so a later choice by the user stays until a build with different values.
+SIG="screen=$NPAY_SCREEN_TIMEOUT"
+[ "$(settings get global npay_defaults)" = "$SIG" ] && exit 0
+settings put system screen_off_timeout "$NPAY_SCREEN_TIMEOUT"
+settings put global npay_defaults "$SIG"
+exit 0

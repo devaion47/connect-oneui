@@ -1,0 +1,20 @@
+{
+  "ota_patch.boot_debug": "A boot diagnostics build is not published as an update. Pick a build made without diagnostics.",
+  "ota_patch.changed": "system.img is not the one that was built. Build it again.",
+  "ota_patch.done": "The files for the release are ready: {path}",
+  "ota_patch.download": "Download on the terminal: {size} from version {version}",
+  "ota_patch.help.base": "The original firmware image (made by import_firmware.py), used to check that no Samsung files slipped in",
+  "ota_patch.help.description": "Makes a wireless update that can be published. It contains no content of Samsung files.",
+  "ota_patch.help.key": "update signing key (ota.pem), the same one the build used",
+  "ota_patch.help.notes": "text file (UTF-8) with the 'What's new' shown on the terminal",
+  "ota_patch.help.old": "Folder of an earlier build that gets this update. Can be used more than once",
+  "ota_patch.help.out": "Empty folder for the files of the release",
+  "ota_patch.help.release": "build folder to publish (with system.img and manifest.json)",
+  "ota_patch.no_ota": "This build can't receive over-the-air updates. Enter an update server address when you build.",
+  "ota_patch.not_empty": "The folder is not empty: {path}. Choose another folder.",
+  "ota_patch.other_build": "This build cannot get the update: {path}. It needs the same firmware, app set and signing key, and a lower version.",
+  "ota_patch.other_key": "{path} is not the signing key this build was made with. Keep that file under another name, put the ota.pem used back then here, and try again.",
+  "ota_patch.package": "The finished update failed its check. If 'What's new' is long, shorten it and try again.",
+  "ota_patch.samsung_file": "Stopped because content of a Samsung file would go into the update: {path} ({size} bytes).",
+  "ota_patch.unknown_file": "Stopped because it is not clear that this file is ours: {path}."
+}

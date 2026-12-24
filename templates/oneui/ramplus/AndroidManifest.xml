@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only the texts of the RAM Plus menu. They stay in place when a store updates Device care, which is the app that shows them. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="kr.npay.connect.ramplus">
+    <application android:hasCode="false" />
+    <overlay android:targetPackage="com.samsung.android.lool" android:isStatic="true" android:priority="1" />
+</manifest>

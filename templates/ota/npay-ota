@@ -1,0 +1,47 @@
+#!/system/bin/sh
+# The root side of the software update. init starts it without arguments after every boot; inotifyd starts it with
+# EVENTS FOLDER NAME when a file in the app's folder gets a new name. npay-ota.jar checks everything the app wrote again.
+BOX=/data/user_de/0/kr.npay.connect.update/files/outbox
+WHY=/data/local/tmp/npay-ota.txt
+
+# init throws away what a service prints, so it goes to logcat (tag npay-ota): the reason for a failure is only there.
+# A restart clears logcat, and the guard restarts a trial that failed. So the reason is also kept where adb can read it,
+# with the lines of gsid. The shell user can write to that folder too: never write through a link found there.
+# The wake lock keeps the device from sleeping while its screen is off: the work would stop halfway.
+worker() {
+    echo npay-ota > /sys/power/wake_lock
+    {
+        CLASSPATH=/system/framework/npay-ota.jar /system/bin/app_process /system/bin kr.npay.connect.ota.Ota "$@" ||
+            case "$(getprop npay.update.state)" in failed*) ;; *) setprop npay.update.state "failed io $(date +%s) 0" ;; esac
+    } 2>&1 | log -t npay-ota
+    case "$(getprop npay.update.state)" in failed*)
+        rm -f "$WHY"
+        (umask 022; set -C; timeout 20 logcat -d -v threadtime -s npay-ota gsid > "$WHY") ;;
+    esac
+    echo npay-ota > /sys/power/wake_unlock
+}
+
+if [ $# -gt 0 ]; then
+    [ "$3" = request ] && [ -f "$2/request" ] && [ ! -L "$2/request" ] || exit 0
+    ACTION=$(sed -n 's/^action=\([a-z]*\)$/\1/p' "$2/request")
+    LIST=$(sed -n 's/^index=\([0-9a-f]*\)$/\1/p' "$2/request")
+    rm -f "$2/request"
+    case "$ACTION $(getprop npay.update.state)" in
+        "install restart") ;;  # asked twice: the new system is ready
+        install*) worker install "$LIST" ;;
+        "restart restart" | "restart idle" | "restart failed"*)
+            svc power reboot  # lets the apps save first
+            sleep 60
+            reboot ;;
+    esac
+    exit 0
+fi
+rm -f "$BOX/request"  # left over from before a power cut
+worker boot
+while :; do
+    until [ -d "$BOX" ]; do sleep 5; done
+    /system/bin/npay-ota y "$BOX" request  # a request that came before anyone watched, for example into a new folder
+    # Both letters: toybox's help calls m "moved in", its code gives that letter to files that move out (y is moved in).
+    inotifyd /system/bin/npay-ota "$BOX:my"  # returns when the folder is gone, for example after the app's data was cleared
+    sleep 5
+done

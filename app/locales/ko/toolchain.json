@@ -1,0 +1,5 @@
+{
+  "toolchain.unsupported": "{name}은(는) 이 플랫폼({platform})용이 없어요.",
+  "toolchain.checksum_mismatch": "{name}의 SHA-256이 달라요. 기대값 {expected}, 받은 파일 {actual}",
+  "toolchain.unsafe_path": "압축 파일에 폴더 밖을 가리키는 경로가 있어요: {path}"
+}

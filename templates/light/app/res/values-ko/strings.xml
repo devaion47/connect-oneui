@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">LED 조명</string>
+    <string name="summary">색 · 밝기 · 효과</string>
+    <string name="keywords">RGB, 무드등, 조명, 불빛, 램프, 라이트, 네온, 카드 리더 불빛</string>
+    <string name="back">뒤로</string>
+
+    <string name="on">사용 중</string>
+    <string name="off">사용 안 함</string>
+    <string name="unlit">꺼짐</string>
+    <string name="taken">다른 앱이 쓰는 중</string>
+
+    <string name="no_answer">조명에 연결하지 못했어요</string>
+    <string name="failed">조명을 바꾸지 못했어요</string>
+    <string name="problem_detail">자동으로 다시 해 보고 있어요. 1분이 지나도 그대로면 단말을 다시 시작해 주세요.</string>
+
+    <string name="where">켜는 곳</string>
+    <string name="swipe">카드 긁는 곳</string>
+    <string name="chip">IC카드 꽂는 곳</string>
+    <string name="both_same">두 곳 같은 색</string>
+    <string name="both_different">두 곳 다른 색</string>
+    <string name="swipe_only">카드 긁는 곳만</string>
+    <string name="chip_only">IC카드 꽂는 곳만</string>
+    <string name="uses_both">이 효과는 두 곳을 모두 써요</string>
+
+    <string name="color">색</string>
+    <string name="own_colors">무지개는 색을 스스로 바꿔요</string>
+    <string name="red">빨간색</string>
+    <string name="orange">주황색</string>
+    <string name="yellow">노란색</string>
+    <string name="lime">연두색</string>
+    <string name="green">초록색</string>
+    <string name="teal">청록색</string>
+    <string name="sky">하늘색</string>
+    <string name="blue">파란색</string>
+    <string name="purple">보라색</string>
+    <string name="pink">분홍색</string>
+    <string name="warm_white">따뜻한 흰색</string>
+    <string name="white">흰색</string>
+    <string name="hue">색상</string>
+    <string name="depth">진하기</string>
+    <string name="brightness">밝기</string>
+
+    <string name="effect">효과</string>
+    <string name="steady">켜 두기</string>
+    <string name="steady_detail">그대로 켜져 있어요</string>
+    <string name="breathe">숨쉬기</string>
+    <string name="breathe_detail">부드럽게 밝아졌다 어두워져요</string>
+    <string name="blink">깜빡이기</string>
+    <string name="blink_detail">켜졌다 꺼졌다 해요</string>
+    <string name="heartbeat">두근두근</string>
+    <string name="heartbeat_detail">두 번 뛰고 잠깐 쉬어요</string>
+    <string name="candle">촛불</string>
+    <string name="candle_detail">불꽃처럼 흔들려요</string>
+    <string name="rainbow">무지개</string>
+    <string name="rainbow_detail">여러 색이 차례로 지나가요</string>
+    <string name="alternate">번갈아 켜기</string>
+    <string name="alternate_detail">두 곳이 번갈아 켜져요</string>
+    <string name="blend">두 색 오가기</string>
+    <string name="blend_detail">고른 색과 반대색을 오가요</string>
+    <string name="blend_detail_different">두 곳이 색을 서로 바꿔요</string>
+    <string name="needs_both">두 곳을 모두 켜면 다 쓸 수 있어요</string>
+    <string name="speed">빠르기</string>
+    <string name="no_speed">켜 두기에는 빠르기가 없어요</string>
+
+    <string name="when">켜는 때</string>
+    <string name="always">항상</string>
+    <string name="screen_on">화면이 켜져 있을 때만</string>
+    <string name="screen_off">화면이 꺼져 있을 때만</string>
+    <string name="quiet">밤 시간에 끄기</string>
+    <string name="quiet_detail">정한 시간에는 조명을 꺼 둬요.</string>
+    <string name="quiet_never">두 시간이 같아서 조명을 끄지 않아요. 하나를 바꿔 주세요.</string>
+    <string name="quiet_from">끄는 시간</string>
+    <string name="quiet_until">다시 켜는 시간</string>
+    <string name="shown_now">이 화면을 보는 동안에는 바꾼 모습을 볼 수 있게 늘 켜져 있어요.</string>
+</resources>

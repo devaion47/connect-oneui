@@ -1,0 +1,19 @@
+; Root-side boot scripts (npay-adb: ADB; npay-usb: USB-C switch).
+; They used to run in the userdebug su domain. The 23.2 base keeps su's dontaudit rules but not its
+; permissive statement, so su can do almost nothing and every action was denied without a log line
+; (22.2 still has a permissive su). This domain is ours alone: only our root init services enter it.
+; Stage 1: permissive, so the scripts work on both bases and every access is logged with
+; permissive=1. Stage 2: write allow rules from those logs and remove the typepermissive line.
+(type npay_boot)
+(roletype r npay_boot)
+(typeattributeset domain (npay_boot))
+(typeattributeset coredomain (npay_boot))
+(typepermissive npay_boot)
+; init starts the services with seclabel u:r:npay_boot:s0 and /system/bin/sh as the program.
+(allow init npay_boot (process (transition siginh rlimitinh)))
+(allow npay_boot shell_exec (file (getattr open read execute map entrypoint)))
+; "settings" and "cmd" hand system_server a pipe for the answer and a binder to say that they are done. system_server is
+; enforcing: without these rules the answer never comes and the script waits forever.
+(allow system_server npay_boot (fd (use)))
+(allow system_server npay_boot (fifo_file (getattr read write append ioctl)))
+(allow system_server npay_boot (binder (call transfer)))

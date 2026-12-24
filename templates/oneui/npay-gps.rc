@@ -1,0 +1,5 @@
+# The stock system makes these folders for the GPS service of the vendor. Without them it stops and starts again and again.
+on post-fs-data
+    mkdir /data/vendor/gps 0770 gps system
+    mkdir /data/vendor/log 0770 gps system
+    mkdir /data/vendor/log/gps 0770 gps system

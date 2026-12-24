@@ -1,0 +1,8 @@
+{
+  "make_release.done": "Made release {version}. The files to upload are in {path}. The build folder next to it holds an image with Samsung files, so do not upload that.",
+  "make_release.help.description": "Makes the files for a GitHub release (code archives, launchers, over-the-air update). It does not upload anything.",
+  "make_release.help.out": "New folder for the result",
+  "make_release.other_address": "{name} does not download from {url}. If the repository address changed, change it in NpayConnect.sh and NpayConnect.ps1 too.",
+  "make_release.out_exists": "This folder already exists: {path}. Please choose another one.",
+  "make_release.secret": "A file that must not be released is in the code folders: {name}. Move it away and run this again."
+}

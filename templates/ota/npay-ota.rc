@@ -1,0 +1,19 @@
+service npay-ota-guard /system/bin/sh /system/bin/npay-ota-guard
+    user root
+    group root
+    seclabel u:r:npay_boot:s0
+    oneshot
+    disabled
+
+service npay-ota /system/bin/sh /system/bin/npay-ota
+    user root
+    group root system
+    seclabel u:r:npay_boot:s0
+    disabled
+
+# As early as npay-bootlog: a system that hangs before /data is mounted must also come back.
+on init
+    start npay-ota-guard
+
+on property:sys.boot_completed=1
+    start npay-ota

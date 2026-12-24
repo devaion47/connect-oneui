@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A thin line keeps white visible on white. The ring marks the chosen color. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:bottom="7dp" android:end="7dp" android:start="7dp" android:top="7dp">
+        <shape android:shape="oval">
+            <stroke android:width="1dp" android:color="#66808080" />
+        </shape>
+    </item>
+    <item android:bottom="2dp" android:end="2dp" android:start="2dp" android:top="2dp">
+        <selector>
+            <item android:state_checked="true">
+                <shape android:shape="oval">
+                    <stroke android:width="2.5dp" android:color="@color/accent" />
+                </shape>
+            </item>
+        </selector>
+    </item>
+</layer-list>

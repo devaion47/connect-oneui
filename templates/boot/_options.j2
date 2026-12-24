@@ -1,0 +1,14 @@
+{#- Build option values for the boot scripts. Each script imports this with context and lists the values it reads. -#}
+{% macro options() -%}
+# Build values, rendered by app/scripts/build_rom.py.
+{% for name in varargs %}
+{% if name == "build" %}
+NPAY_BUILD={{ build_id }}
+{% elif name == "adb" %}
+NPAY_ADB={{ adb }}
+{% elif name == "screen" %}
+# Screen timeout in milliseconds.
+NPAY_SCREEN_TIMEOUT={{ screen_timeout_ms }}
+{% endif %}
+{% endfor %}
+{%- endmacro %}

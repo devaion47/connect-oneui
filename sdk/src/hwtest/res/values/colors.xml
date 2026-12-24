@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Behind the first frame. The rest of the colors are in Ui.kt. -->
+    <color name="page">#F3F4F6</color>
+    <color name="icon">#2466D8</color>
+</resources>

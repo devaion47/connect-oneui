@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A terminal with a check on its screen. The middle 66 of 108 is always seen. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="4" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M42,31H66A5,5 0,0 1,71 36V72A5,5 0,0 1,66 77H42A5,5 0,0 1,37 72V36A5,5 0,0 1,42 31ZM37,66H71M46.5,49L52,54.5L62,43.5" />
+</vector>

@@ -1,0 +1,21 @@
+{
+  "backup.need_dump": "The session has no pre-unlock backup. Run the 'Pre-unlock backup' step first.",
+  "backup.no_serial": "The serial number is unknown.",
+  "backup.serial.read": "Reading the serial for device.json from fastboot.",
+  "backup.stock.exists": "The stock recovery files (lpdump-a.txt, stock-system_a.img, device.json) are already there.",
+  "backup.stock.failed": "Couldn't make the stock recovery files.",
+  "backup.stock.label": "Stock recovery files",
+  "backup.stock.some": "Only some stock recovery files exist. Check: {path}",
+  "backup.sums.abort": "Not continuing without a hash record.",
+  "backup.sums.ask": "Can you confirm the session's backup files are exactly as taken before unlocking?",
+  "backup.sums.missing": "SHA256SUMS (the hash record from backup time) is missing.",
+  "backup.zip.already": "Already exists: {path}. Not making a new one.",
+  "backup.zip.ask": "Pack the session folder (about 33 GB) into npay-connect-{serial}.zip? (it is the only copy that can bring the device back to stock)",
+  "backup.zip.checking": "Verifying zip",
+  "backup.zip.done": "Stock backup zip: {path}. Keeping a copy on another disk is recommended.",
+  "backup.zip.existing": "Stock backup zip: {path} (made last time)",
+  "backup.zip.from_zip": "This session was unpacked from the zip ({zip}).",
+  "backup.zip.packing": "Packing backup",
+  "backup.zip.purpose": "The backup zip",
+  "backup.zip.verify_explain": "The packed zip is checked against SHA256SUMS."
+}

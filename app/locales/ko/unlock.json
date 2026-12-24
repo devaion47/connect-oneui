@@ -1,0 +1,22 @@
+{
+  "unlock.already": "이미 언락돼 있어요. 건너뛰어요.",
+  "unlock.choice.locked": "잠겨 있어요: seccfg를 언락해요",
+  "unlock.choice.unknown": "몰라요: fastboot로 들어가 unlocked 값을 읽어요",
+  "unlock.choice.unlocked": "이미 언락돼 있어요: 이 단계를 건너뛰어요",
+  "unlock.confirm.explain": "확인: 전원을 다시 넣고 bootloader에서 unlocked, secure 값을 읽어요.",
+  "unlock.confirm.failed": "unlocked=yes, secure=no가 아니에요.",
+  "unlock.confirm.ok": "언락을 확인했어요.",
+  "unlock.mode.locked": "잠김",
+  "unlock.mode.question": "이 기기의 부트로더 상태",
+  "unlock.mode.read_failed": "unlocked 값을 읽지 못했어요.",
+  "unlock.mode.saved": "체크포인트: 부트로더 상태를 '{mode}'로 기록해 뒀어요.",
+  "unlock.mode.unlocked": "언락됨",
+  "unlock.need_dump": "언락 전 백업(5개 파일과 SHA256SUMS)이 없어요. '언락 전 백업' 단계를 먼저 진행해 주세요.",
+  "unlock.recorded": "세션에 언락 기록(seccfg-after.bin)이 있어요. 파일로 다시 확인해요.",
+  "unlock.recorded.check_failed": "언락 기록 확인에 실패했어요.",
+  "unlock.write.detail": "seccfg 파티션에 언락 상태를 써요. 언락 뒤에는 순정 userdata를 읽지 못해 초기화가 필요할 수 있어요.",
+  "unlock.write.explain": "unlock — 기기에 쓰는 건 seccfg 파티션 하나뿐이에요.",
+  "unlock.write.failed": "언락에 실패했어요. 세션 폴더의 로그를 봐 주세요.",
+  "unlock.write.label": "seccfg 언락",
+  "unlock.write.notice": "안내가 나오면 12V 어댑터를 뽑았다 다시 꽂아 주세요."
+}

@@ -1,0 +1,6 @@
+/work/
+/out/
+/temp.local/
+__pycache__/
+*.pyc
+/archived/

@@ -1,0 +1,3 @@
+#!/system/bin/sh
+export CLASSPATH=/system/framework/npay-diag.jar
+exec /system/bin/app_process /system/bin kr.npay.connect.DiagnosticsKt "$@"

@@ -1,0 +1,54 @@
+#!/system/bin/sh
+# RAM Plus (Settings > Device care > Memory) sets the size of the compressed memory (zram).
+#
+# Samsung adds a swap file on the storage to 4 GB of zram. The stock kernel of this device cannot do that, so here the
+# number in the menu is the whole size of zram. Samsung keeps the number in persist.sys.zram.ram_expand_size. init and lmkd
+# were changed to read other properties (app/scripts/oneui.py): init always starts with 4 GB and no swap file, and lmkd
+# decides by the real size (PROP) when to close apps.
+#   early  before the apps start: the size from the last time, if it is not 4 GB
+#   menu   after the boot: the choices, and the size once more if it changed without "save"
+#   save   at a shutdown: picking a size in the menu restarts the device at once
+PROP=persist.sys.zram.npay_total_size  # in MB
+ZRAM=/sys/block/zram0
+SWAP=/dev/block/zram0
+
+in_bytes() {  # written out, because mksh counts in 32 bits
+    case "$1" in
+        2048) echo 2147483648 ;;
+        4096) echo 4294967296 ;;
+    esac
+}
+
+swap_on() {
+    echo 1 > $ZRAM/reset && echo lz4 > $ZRAM/comp_algorithm && echo "$1" > $ZRAM/disksize && mkswap $SWAP && swapon $SWAP
+}
+
+apply() {
+    SIZE=$(in_bytes "$(getprop $PROP)")
+    NOW=$(cat $ZRAM/disksize)
+    if [ -z "$SIZE" ] || [ "$SIZE" = "$NOW" ]; then return; fi
+    swapoff $SWAP || return  # not enough memory to empty it: keep it as it is
+    swap_on "$SIZE" || swap_on "$NOW"
+}
+
+save() {
+    SIZE=$(settings get global ram_expand_size)
+    case "$SIZE" in  # choices of an older version. lmkd closes apps long before that much is full
+        6144|8192) SIZE=4096; settings put global ram_expand_size $SIZE ;;
+    esac
+    [ "$SIZE" = 0 ] && SIZE=2048  # "off" in the menu: about what the stock vendor sets (55 % of the memory)
+    case "$SIZE" in
+        2048|4096) [ "$SIZE" = "$(getprop $PROP)" ] || setprop $PROP "$SIZE" ;;
+    esac
+}
+
+case "$1" in
+    early) apply ;;
+    menu)
+        settings put global ram_expand_size_list 2,4
+        [ "$(settings get global ram_expand_size)" = null ] && settings put global ram_expand_size "$(getprop $PROP)"
+        save
+        apply ;;
+    save) save ;;
+esac
+exit 0

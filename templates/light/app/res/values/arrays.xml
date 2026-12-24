@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- In the order of the numbers that the lighting program uses. -->
+    <string-array name="effects">
+        <item>@string/steady</item>
+        <item>@string/breathe</item>
+        <item>@string/blink</item>
+        <item>@string/heartbeat</item>
+        <item>@string/candle</item>
+        <item>@string/rainbow</item>
+        <item>@string/alternate</item>
+        <item>@string/blend</item>
+    </string-array>
+    <string-array name="effect_details">
+        <item>@string/steady_detail</item>
+        <item>@string/breathe_detail</item>
+        <item>@string/blink_detail</item>
+        <item>@string/heartbeat_detail</item>
+        <item>@string/candle_detail</item>
+        <item>@string/rainbow_detail</item>
+        <item>@string/alternate_detail</item>
+        <item>@string/blend_detail</item>
+    </string-array>
+    <array name="effect_pictures">
+        <item>@drawable/effect_steady</item>
+        <item>@drawable/effect_breathe</item>
+        <item>@drawable/effect_blink</item>
+        <item>@drawable/effect_heartbeat</item>
+        <item>@drawable/effect_candle</item>
+        <item>@drawable/effect_rainbow</item>
+        <item>@drawable/effect_alternate</item>
+        <item>@drawable/effect_blend</item>
+    </array>
+
+    <!-- In the order of Screen.PLACES. -->
+    <string-array name="places">
+        <item>@string/both_same</item>
+        <item>@string/both_different</item>
+        <item>@string/swipe_only</item>
+        <item>@string/chip_only</item>
+    </string-array>
+    <array name="place_pictures">
+        <item>@drawable/place_same</item>
+        <item>@drawable/place_different</item>
+        <item>@drawable/place_swipe</item>
+        <item>@drawable/place_chip</item>
+    </array>
+
+    <!-- Colors that an LED shows clearly apart. The strongest part is always full: brightness is set on its own. -->
+    <array name="swatches">
+        <item>#FF2020</item>
+        <item>#FF7A00</item>
+        <item>#FFD400</item>
+        <item>#A6FF00</item>
+        <item>#20FF40</item>
+        <item>#00FFC0</item>
+        <item>#00C8FF</item>
+        <item>#0046FF</item>
+        <item>#8A2BFF</item>
+        <item>#FF3D9A</item>
+        <item>#FFB46B</item>
+        <item>#FFFFFF</item>
+    </array>
+    <string-array name="swatch_names">
+        <item>@string/red</item>
+        <item>@string/orange</item>
+        <item>@string/yellow</item>
+        <item>@string/lime</item>
+        <item>@string/green</item>
+        <item>@string/teal</item>
+        <item>@string/sky</item>
+        <item>@string/blue</item>
+        <item>@string/purple</item>
+        <item>@string/pink</item>
+        <item>@string/warm_white</item>
+        <item>@string/white</item>
+    </string-array>
+</resources>

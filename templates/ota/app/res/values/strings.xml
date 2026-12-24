@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Software update</string>
+    <string name="keywords">system update, firmware, new version, upgrade</string>
+    <string name="back">Back</string>
+
+    <string name="unknown">Check whether there is a new version</string>
+    <string name="checking">Checking for updates</string>
+    <string name="check_failed">Couldn\'t check for updates</string>
+    <string name="current">Your software is up to date</string>
+    <string name="available">New software is available</string>
+    <string name="downloading">Downloading</string>
+    <string name="paused">Download paused</string>
+    <string name="waiting">Waiting for a network</string>
+    <string name="ready">Ready to install</string>
+    <string name="installing">Installing</string>
+    <string name="restart">Restart to finish the update</string>
+    <string name="finishing">Finishing the update</string>
+    <string name="unfinished">The update could not be finished</string>
+
+    <string name="last_check">Last checked: %s</string>
+    <string name="never">Not checked yet</string>
+    <string name="restart_frees">The storage used by the update is freed the next time the device starts.</string>
+    <string name="package_line">Version %1$s · %2$s to download</string>
+    <string name="progress_line">%1$s of %2$s · %3$d%%</string>
+    <string name="waiting_detail">The download starts when Wi-Fi or a LAN cable is connected.</string>
+    <string name="ready_detail">The device restarts by itself after the installation. Keep the power connected.</string>
+    <string name="installing_detail">%d%% · Keep the device plugged in.</string>
+    <string name="restart_detail">Your apps and data stay as they are.</string>
+    <string name="finishing_detail">%d%% · Don\'t unplug or restart the device.</string>
+    <string name="notes">What\'s new</string>
+
+    <string name="check">Check for updates</string>
+    <string name="download">Download</string>
+    <string name="pause">Pause</string>
+    <string name="resume">Resume</string>
+    <string name="install">Install now</string>
+    <string name="restart_now">Restart now</string>
+    <string name="later">Later</string>
+    <string name="cancel">Cancel</string>
+    <string name="free_space">Free up space</string>
+
+    <string name="auto_download">Download automatically</string>
+    <string name="auto_download_detail">Checks once a day over Wi-Fi or a LAN cable. Installing always asks first.</string>
+    <string name="this_version">Current version</string>
+    <string name="security_patch">Android security update</string>
+    <string name="last_update">Last update over the air</string>
+    <string name="version_line">%1$s · %2$s</string>
+    <string name="none_yet">None yet</string>
+
+    <string name="ask_install_title">Install the update?</string>
+    <string name="ask_install">This device has no battery. Keep the power adapter plugged in until the update is complete.\n\nThe device restarts once by itself during the installation. It may miss alarms and calls while it restarts. Save your work first.\n\nIf the device does not start within 20 minutes, unplug the power adapter and plug it in again.</string>
+    <string name="ask_install_twice">This device has no battery. Keep the power adapter plugged in until the update is complete.\n\nThe device restarts twice by itself during the installation. It may miss alarms and calls while it restarts. Save your work first.\n\nIf the device does not start within 20 minutes, unplug the power adapter and plug it in again.</string>
+    <string name="ask_restart_title">Restart now?</string>
+    <string name="ask_restart">Save your work and close your apps first.</string>
+    <string name="ask_restart_new">Save your work and close your apps first. The first start of the new version takes longer than usual.\n\nIf the device has not started after 20 minutes, unplug the power adapter and plug it in again. The previous version then starts.</string>
+
+    <string name="done">Software updated</string>
+    <string name="done_detail">This is version %s. Your apps and data are unchanged.</string>
+    <string name="returned">The update could not be completed</string>
+    <string name="returned_detail">The new version did not start properly, so the device returned to the previous version (%s). Your apps and data are unchanged.</string>
+    <string name="install_failed">The update could not be installed</string>
+    <string name="install_failed_detail">The installation failed. The current version is unchanged. Try again.</string>
+    <string name="unfinished_detail">Restart the device to finish it.</string>
+
+    <string name="no_network">No internet connection. Connect to a network and try again.</string>
+    <string name="server">Couldn\'t reach the update server. Try again later.</string>
+    <string name="signature">The signature of this update could not be confirmed, so it was not used.</string>
+    <string name="changed">The update has changed in the meantime. Read what\'s new again before you install it.</string>
+    <string name="damaged">The downloaded files were damaged and have been deleted. Download them again.</string>
+    <string name="fetch_full">The downloaded files don\'t fit this device. Download the whole package.</string>
+    <string name="no_space">Not enough storage space. Free up %s and try again.</string>
+    <string name="needs_pc">This update can\'t be installed over the air. Install it with the PC program.</string>
+    <string name="restart_first">Restart the device to complete the last update. Then install this one.</string>
+    <string name="alarm_soon">An alarm goes off within an hour, so the device did not restart. Try again after the alarm.</string>
+    <string name="not_answered">The installation did not start. Restart the device and try again.</string>
+    <string name="not_started">The device did not start the new version. The current version is unchanged. Install it with the PC program.</string>
+
+    <string name="channel_updates">Updates</string>
+    <string name="channel_progress">Download progress</string>
+    <string name="notify_available">Tap to see what\'s new and download it.</string>
+    <string name="notify_ready">Tap to install it when it suits you.</string>
+</resources>

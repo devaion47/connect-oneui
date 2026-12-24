@@ -1,0 +1,7 @@
+{
+  "archive.exists": "이미 있어요: {path}",
+  "archive.session_not_one": "emmc_user_full.bin이 하나여야 하는데 아니에요.",
+  "archive.sums_exists": "SHA256SUMS가 이미 있어요.",
+  "archive.zip_mismatch": "zip 안의 {name}이 SHA256SUMS 기록과 달라요. zip을 지웠어요.",
+  "archive.zip_outside": "zip 안의 경로가 풀 폴더 밖을 가리켜요: {name}"
+}

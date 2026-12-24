@@ -1,0 +1,3 @@
+/system/bin/npay-light           u:object_r:npay_light_exec:s0
+/dev/socket/npay-light           u:object_r:npay_light_socket:s0
+/data/misc/npay-light(/.*)?      u:object_r:npay_light_data:s0

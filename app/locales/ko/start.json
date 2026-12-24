@@ -1,0 +1,12 @@
+{
+  "start.folder": "빌드 결과와 백업을 둘 폴더",
+  "start.language": "언어",
+  "start.lead": "결제 단말에 삼성 One UI 9를 올려요.\n삼성 펌웨어 zip은 직접 준비해 주세요.",
+  "start.mode": "무엇을 할까요?",
+  "start.mode_build": "ROM만 빌드\n단말 없이 system.img만 만들어요",
+  "start.mode_install": "단말에 설치\n백업부터 설치까지 5단계",
+  "start.start_button": "시작",
+  "start.tools": "도구·다운로드 폴더",
+  "start.tools_env": "환경 변수 NPAY_TEMP로 정한 폴더를 써요.",
+  "start.tools_help": "adb 같은 도구와 만드는 중인 이미지(약 20GB)를 둬요. 기본은 OS 임시 폴더예요. 바꾸면 도구를 새 위치에 다시 받아요."
+}

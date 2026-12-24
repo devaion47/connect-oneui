@@ -1,0 +1,22 @@
+{
+  "session_pick.chosen": "Session: {path}",
+  "session_pick.explain": "The session folder holds the pre-unlock backup, logs and stock recovery files. Use a new folder for a new device, or pick the folder or zip of an existing backup.",
+  "session_pick.fastboot.failed": "Couldn't enter bootloader fastboot.",
+  "session_pick.fastboot.label": "Entering fastboot",
+  "session_pick.fastboot.not_one": "Expected exactly one fastboot device: {rows}",
+  "session_pick.fastboot.notice": "Bringing the device into bootloader fastboot. Keep the 12 V adapter and USB-C connected. If Android is running, unplug and replug the adapter; if the screen is off, hold the power button for 3 seconds or more.",
+  "session_pick.fastboot.retry": "Couldn't enter fastboot. Try again?",
+  "session_pick.no_fastboot": "fastboot is missing. Install the tools in the dependency step.",
+  "session_pick.no_zip": "No such zip: {path}",
+  "session_pick.probe_failed": "fastboot query failed.",
+  "session_pick.question": "Session folder or backup zip",
+  "session_pick.serial.checkpoint_mismatch": "The checkpoint's device ({saved}) differs from the connected device ({found}).",
+  "session_pick.serial.confirm": "fastboot devices: {serial}\nIs this the device you want to work on?",
+  "session_pick.serial.session_mismatch": "The connected device ({found}) differs from the one in the session's device.json ({recorded}).",
+  "session_pick.serial.unconfirmed": "The target device wasn't confirmed.",
+  "session_pick.unzip.abort": "Can't continue without a session.",
+  "session_pick.unzip.ask": "Unpack it?",
+  "session_pick.unzip.explain": "Unpacking the zip to {dest} (about 33 GB).",
+  "session_pick.unzip.label": "Unpacking zip",
+  "session_pick.unzip.purpose": "Unpacking the zip"
+}

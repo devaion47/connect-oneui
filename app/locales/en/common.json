@@ -1,0 +1,13 @@
+{
+  "common.cancel": "Cancel",
+  "common.duration.hours": "{h} h {m} min",
+  "common.duration.minutes": "{m} min {s} s",
+  "common.duration.seconds": "{s} s",
+  "common.language.en": "English",
+  "common.language.ko": "한국어",
+  "common.no": "No",
+  "common.ok": "OK",
+  "common.proceed": "Proceed",
+  "common.stop": "Stop",
+  "common.yes": "Yes"
+}

@@ -1,0 +1,14 @@
+{
+  "steps.backup.detail": "순정 A 슬롯 복구 파일과 백업 zip",
+  "steps.backup.title": "순정 백업",
+  "steps.build.detail": "삼성 펌웨어 zip으로 system.img를 만들어요",
+  "steps.build.title": "ROM 빌드",
+  "steps.dump.detail": "BROM으로 eMMC 전체를 읽어 둬요 (약 80분, 읽기 전용)",
+  "steps.dump.title": "언락 전 백업",
+  "steps.install.detail": "A 슬롯에 기록하고 재부팅해요",
+  "steps.install.title": "ROM 설치",
+  "steps.setup.detail": "adb·fastboot, Python 환경, 운영체제 구성요소",
+  "steps.setup.title": "의존성 설치",
+  "steps.unlock.detail": "seccfg를 언락하고 bootloader에서 확인해요",
+  "steps.unlock.title": "부트로더 언락"
+}

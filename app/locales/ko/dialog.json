@@ -1,0 +1,17 @@
+{
+  "dialog.ask_title": "확인",
+  "dialog.choose_many_title": "여러 개 고르기",
+  "dialog.choose_title": "선택",
+  "dialog.multi_count": "{count}개 골랐어요",
+  "dialog.multi_count.none": "하나 이상 골라 주세요",
+  "dialog.multi_first": "처음 켜질 배열: {name}",
+  "dialog.multi_search": "검색",
+  "dialog.password_title": "관리자 암호",
+  "dialog.path_file": "파일…",
+  "dialog.path_folder": "폴더…",
+  "dialog.path_title": "경로",
+  "dialog.path_zip": "zip…",
+  "dialog.path_zip_filter": "백업 zip (*.zip)",
+  "dialog.value_title": "입력",
+  "dialog.warning_title": "경고"
+}

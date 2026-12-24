@@ -1,0 +1,33 @@
+#!/system/bin/sh
+# Compile the apps in use (their profiles say which parts). Android does this only while charging, and this device says it
+# is not charging because it has no battery. Compiling keeps every core busy, so that touches get lost: it starts after an
+# hour without a touch and with nothing playing, and stops as soon as somebody comes back. The screen may be on: an app on
+# the wall keeps it on all day. Runs as the shell user.
+used() {
+    dumpsys power | grep -F "mLastUserActivityTime("
+    ! dumpsys media_session | grep -qF "state=PLAYING(" || echo playing
+}
+
+BEFORE=
+AT=
+while :; do
+    sleep 20
+    NEW=$(used)
+    [ "$NEW" = "$BEFORE" ] || AT=
+    BEFORE=$NEW
+    case $NEW in
+        "" | *playing) AT=; continue ;;
+    esac
+    read -r NOW REST < /proc/uptime     # goes on while the device sleeps, and setting the clock does not move it
+    NOW=${NOW%.*}
+    : "${AT:=$((NOW + 3600))}"
+    [ "$NOW" -ge "$AT" ] || continue
+    AT=$((NOW + 86400))                 # once a day while nobody comes
+    cmd package bg-dexopt-job &
+    while kill -0 $! 2>/dev/null; do
+        sleep 2
+        [ "$(used)" = "$BEFORE" ] && continue
+        cmd package bg-dexopt-job --cancel
+        AT=
+    done
+done

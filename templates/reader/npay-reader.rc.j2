@@ -1,0 +1,19 @@
+on post-fs-data
+    mkdir /data/misc/npay-reader 0700 system system
+    restorecon_recursive /data/misc/npay-reader
+
+on boot
+    chown system system /dev/ttyS1
+    chmod 0660 /dev/ttyS1
+{% for led in leds %}
+    chown system system /sys{{ led.path }}brightness
+    chmod 0640 /sys{{ led.path }}brightness
+{% endfor %}
+    start npay-reader
+
+service npay-reader /system/bin/npay-reader
+    class late_start
+    disabled
+    user system
+    group system
+    socket npay-reader stream 0666 system shell

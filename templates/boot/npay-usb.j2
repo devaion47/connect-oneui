@@ -1,0 +1,26 @@
+#!/system/bin/sh
+# The board's USB-C sits behind a switch (usbsel_device: 1 device, 0 host) that the stock image leaves
+# in host mode, so a computer never sees the device. The switch follows USB debugging: init starts
+# this whenever sys.usb.config changes (npay-defaults.rc), which Android does when USB debugging is
+# turned on or off in Settings or by npay-defaults. With adb among the USB functions the port goes to
+# device mode; otherwise back to the stock host mode, so USB peripherals work while debugging is off.
+# Runs as root in our npay_boot domain, because only root can write the switch.
+USBSEL=/sys/class/xcusb_class/usbsel_device
+[ -w "$USBSEL" ] || exit 0
+# A start while this is still running is ignored, so read the setting again until it stops changing.
+LAST=
+while :; do
+    CONFIG=$(getprop sys.usb.config)
+    [ "$CONFIG" = "$LAST" ] && break
+    LAST=$CONFIG
+    case ",$CONFIG," in
+        *,adb,*) MODE=1 ;;
+        *) MODE=0 ;;
+    esac
+    case "$(cat "$USBSEL")" in
+        *"cur:$MODE"*) ;;
+        *) echo "$MODE" > "$USBSEL" ;;
+    esac
+    sleep 1
+done
+exit 0

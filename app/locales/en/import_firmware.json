@@ -1,0 +1,13 @@
+{
+  "import_firmware.damaged": "The firmware file is damaged or in an unknown format: {part}",
+  "import_firmware.help.description": "Make the base image for the ROM build from Samsung stock firmware (SM-X133, One UI 9). Needs about 16 GB of temporary space.",
+  "import_firmware.help.firmware": "Samsung stock firmware zip (must contain AP_X133DXU5CZK3_…tar.md5 and CSC_KOO_…tar.md5)",
+  "import_firmware.help.out": "Base image file to create (.img, must not exist yet)",
+  "import_firmware.out_exists": "A file with this name already exists: {path}",
+  "import_firmware.stage.hash": "Checking the SHA-256 of the new base image.",
+  "import_firmware.stage.read": "Unpacking the firmware (system, product, system_ext, Korean data).",
+  "import_firmware.stage.tree": "Merging the files and leaving out apps this terminal cannot use.",
+  "import_firmware.stage.write": "Writing the base image.",
+  "import_firmware.unexpected": "The new image does not match the known values. Check that the firmware zip is unmodified. (size {size}, SHA-256 {sha256})",
+  "import_firmware.unsupported": "This firmware cannot be used. You need the zip of {build} for the Korean Galaxy Tab A11 Wi-Fi (SM-X133)."
+}

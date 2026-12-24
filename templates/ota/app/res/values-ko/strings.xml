@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">소프트웨어 업데이트</string>
+    <string name="keywords">시스템 업데이트, 펌웨어, 새 버전, 업그레이드, 최신 버전</string>
+    <string name="back">뒤로</string>
+
+    <string name="unknown">새 버전이 있는지 확인해 보세요</string>
+    <string name="checking">업데이트를 확인하고 있어요</string>
+    <string name="check_failed">업데이트를 확인하지 못했어요</string>
+    <string name="current">최신 소프트웨어를 쓰고 있어요</string>
+    <string name="available">새 소프트웨어가 있어요</string>
+    <string name="downloading">다운로드하고 있어요</string>
+    <string name="paused">다운로드를 멈췄어요</string>
+    <string name="waiting">네트워크를 기다리고 있어요</string>
+    <string name="ready">설치할 준비가 됐어요</string>
+    <string name="installing">설치하고 있어요</string>
+    <string name="restart">다시 시작하면 업데이트가 끝나요</string>
+    <string name="finishing">업데이트를 마무리하고 있어요</string>
+    <string name="unfinished">업데이트를 마무리하지 못했어요</string>
+
+    <string name="last_check">마지막 확인: %s</string>
+    <string name="never">아직 확인하지 않았어요</string>
+    <string name="restart_frees">다음에 단말을 다시 켜면 업데이트에 쓴 저장공간이 비워져요.</string>
+    <string name="package_line">%1$s 버전 · 다운로드 크기 %2$s</string>
+    <string name="progress_line">%2$s 중 %1$s · %3$d%%</string>
+    <string name="waiting_detail">Wi-Fi나 유선 LAN에 연결되면 받아요.</string>
+    <string name="ready_detail">설치가 끝나면 저절로 다시 시작해요. 전원은 빼지 마세요.</string>
+    <string name="installing_detail">%d%% · 전원을 빼지 마세요.</string>
+    <string name="restart_detail">앱과 데이터는 그대로 남아요.</string>
+    <string name="finishing_detail">%d%% · 전원을 빼거나 다시 시작하지 마세요.</string>
+    <string name="notes">바뀐 점</string>
+
+    <string name="check">업데이트 확인</string>
+    <string name="download">다운로드</string>
+    <string name="pause">잠시 멈춤</string>
+    <string name="resume">이어서 받기</string>
+    <string name="install">지금 설치</string>
+    <string name="restart_now">지금 다시 시작</string>
+    <string name="later">나중에</string>
+    <string name="cancel">취소</string>
+    <string name="free_space">저장공간 비우기</string>
+
+    <string name="auto_download">자동으로 다운로드</string>
+    <string name="auto_download_detail">Wi-Fi나 유선 LAN에서 하루에 한 번 확인해요. 설치하기 전에는 항상 물어봐요.</string>
+    <string name="this_version">현재 버전</string>
+    <string name="security_patch">Android 보안 업데이트</string>
+    <string name="last_update">최근 무선 업데이트</string>
+    <string name="version_line">%1$s · %2$s</string>
+    <string name="none_yet">아직 없어요</string>
+
+    <string name="ask_install_title">업데이트를 설치할까요?</string>
+    <string name="ask_install">이 단말에는 배터리가 없어요. 업데이트가 끝날 때까지 전원 어댑터를 빼지 마세요.\n\n설치하는 동안 한 번 저절로 다시 시작해요. 그동안에는 알람과 호출을 받지 못할 수 있어요. 하던 일을 저장해 주세요.\n\n20분이 지나도 켜지지 않으면 전원 어댑터를 뽑았다가 다시 꽂아 주세요.</string>
+    <string name="ask_install_twice">이 단말에는 배터리가 없어요. 업데이트가 끝날 때까지 전원 어댑터를 빼지 마세요.\n\n설치하는 동안 두 번 저절로 다시 시작해요. 그동안에는 알람과 호출을 받지 못할 수 있어요. 하던 일을 저장해 주세요.\n\n20분이 지나도 켜지지 않으면 전원 어댑터를 뽑았다가 다시 꽂아 주세요.</string>
+    <string name="ask_restart_title">지금 다시 시작할까요?</string>
+    <string name="ask_restart">하던 일을 저장하고 앱을 닫아 주세요.</string>
+    <string name="ask_restart_new">하던 일을 저장하고 앱을 닫아 주세요. 새 버전이 처음 켜질 때는 평소보다 오래 걸려요.\n\n20분이 지나도 켜지지 않으면 전원 어댑터를 뽑았다가 다시 꽂아 주세요. 이전 버전으로 켜져요.</string>
+
+    <string name="done">소프트웨어를 업데이트했어요</string>
+    <string name="done_detail">%s 버전이에요. 앱과 데이터는 그대로예요.</string>
+    <string name="returned">업데이트를 마치지 못했어요</string>
+    <string name="returned_detail">새 버전이 제대로 켜지지 않아서 이전 버전(%s)으로 돌아왔어요. 앱과 데이터는 그대로예요.</string>
+    <string name="install_failed">업데이트를 설치하지 못했어요</string>
+    <string name="install_failed_detail">설치하지 못했어요. 현재 버전은 그대로예요. 다시 시도해 주세요.</string>
+    <string name="unfinished_detail">단말을 다시 시작하면 이어서 마무리해요.</string>
+
+    <string name="no_network">인터넷에 연결되어 있지 않아요. 네트워크에 연결한 뒤 다시 시도해 주세요.</string>
+    <string name="server">업데이트 서버에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.</string>
+    <string name="signature">이 업데이트의 서명을 확인할 수 없어서 쓰지 않았어요.</string>
+    <string name="changed">그사이 업데이트가 바뀌었어요. 바뀐 점을 다시 확인한 뒤 설치해 주세요.</string>
+    <string name="damaged">받은 파일이 올바르지 않아서 지웠어요. 다시 다운로드해 주세요.</string>
+    <string name="fetch_full">받은 파일이 이 단말에 맞지 않아요. 전체 파일을 다운로드해 주세요.</string>
+    <string name="no_space">저장공간이 부족해요. %s를 비운 뒤 다시 시도해 주세요.</string>
+    <string name="needs_pc">이 업데이트는 무선으로 설치할 수 없어요. PC 프로그램으로 설치해 주세요.</string>
+    <string name="restart_first">지난 업데이트를 마치려면 단말을 다시 시작해야 해요. 그다음에 설치해 주세요.</string>
+    <string name="alarm_soon">1시간 안에 울릴 알람이 있어서 다시 시작하지 않았어요. 알람이 울린 뒤에 다시 시도해 주세요.</string>
+    <string name="not_answered">설치를 시작하지 못했어요. 단말을 다시 시작한 뒤 시도해 주세요.</string>
+    <string name="not_started">새 버전으로 켜지지 않았어요. 현재 버전은 그대로예요. PC 프로그램으로 설치해 주세요.</string>
+
+    <string name="channel_updates">업데이트 알림</string>
+    <string name="channel_progress">다운로드 진행 상황</string>
+    <string name="notify_available">눌러서 바뀐 점을 보고 다운로드하세요.</string>
+    <string name="notify_ready">편할 때 눌러서 설치하세요.</string>
+</resources>

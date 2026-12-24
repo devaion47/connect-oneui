@@ -1,0 +1,8 @@
+{
+  "make_release.done": "{version} 배포본을 만들었어요. 릴리즈에 올릴 파일은 {path}에 있어요. 그 옆의 build 폴더에는 삼성 파일이 든 이미지가 있으니 올리지 마세요.",
+  "make_release.help.description": "GitHub 릴리즈에 올릴 파일(코드 묶음, 실행기, 무선 업데이트)을 만들어요. 올리지는 않아요.",
+  "make_release.help.out": "결과를 둘 새 폴더",
+  "make_release.other_address": "{name}이 {url}에서 받지 않아요. 저장소 주소를 바꿨으면 NpayConnect.sh와 NpayConnect.ps1의 주소도 함께 고쳐 주세요.",
+  "make_release.out_exists": "이미 있는 폴더예요: {path}. 다른 폴더를 정해 주세요.",
+  "make_release.secret": "배포본에 넣으면 안 되는 파일이 코드 폴더에 있어요: {name}. 옮긴 뒤 다시 실행해 주세요."
+}

@@ -1,0 +1,3 @@
+; gsi_tool, started by npay-ota, hands its standard input to gsid: the pipe that npay-ota made. Reading it is all gsid gets.
+(allow gsid npay_boot (fd (use)))
+(allow gsid npay_boot (fifo_file (read getattr ioctl)))

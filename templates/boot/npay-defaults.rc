@@ -1,0 +1,32 @@
+service npay-adb /system/bin/sh /system/bin/npay-adb
+    user root
+    group root
+    seclabel u:r:npay_boot:s0
+    oneshot
+    disabled
+
+service npay-usb /system/bin/sh /system/bin/npay-usb
+    user root
+    group root
+    seclabel u:r:npay_boot:s0
+    oneshot
+    disabled
+
+service npay-defaults /system/bin/sh /system/bin/npay-defaults
+    user shell
+    group shell
+    seclabel u:r:shell:s0
+    oneshot
+    disabled
+
+# One after another, without blocking init: while init waits for a script (exec_start) it cannot apply
+# sys.usb.config, so USB would stay unconfigured. Each script starts when the previous one has stopped.
+on property:sys.boot_completed=1
+    start npay-adb
+
+# The USB-C switch follows USB debugging: turned on or off in Settings or by npay-defaults.
+on property:sys.usb.config=*
+    start npay-usb
+
+on property:sys.boot_completed=1 && property:init.svc.npay-adb=stopped
+    start npay-defaults

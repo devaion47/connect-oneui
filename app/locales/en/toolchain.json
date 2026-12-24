@@ -1,0 +1,5 @@
+{
+  "toolchain.unsupported": "There is no {name} for this platform ({platform}).",
+  "toolchain.checksum_mismatch": "The SHA-256 of {name} does not match. Expected {expected}, got {actual}",
+  "toolchain.unsafe_path": "The archive has a path that points outside its folder: {path}"
+}

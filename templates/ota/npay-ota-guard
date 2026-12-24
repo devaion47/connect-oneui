@@ -1,0 +1,17 @@
+#!/system/bin/sh
+# A new system first runs from the image on /data, and only once: the stock first stage has already set install_status
+# to "disabled" when this starts. Unless npay-ota accepts the new system in time, this restarts the device, and the
+# old system is back. It looks at gsid's own state and at nothing else. In state "ok" it must never restart the
+# device: system_a may be half written then, and "ok" has no attempt counter.
+DSU=/metadata/gsi/dsu
+trial() { [ -e "$DSU/booted" ] && [ "$(cat "$DSU/install_status")" = disabled ]; }
+
+trial || exit 0
+WAITED=0
+until [ "$(getprop sys.boot_completed)" = 1 ] || [ "$WAITED" -ge 900 ]; do sleep 5; WAITED=$((WAITED + 5)); done
+[ "$WAITED" -lt 900 ] && WAITED=0
+while trial && [ "$WAITED" -lt 900 ]; do sleep 5; WAITED=$((WAITED + 5)); done
+trial || exit 0
+reboot &  # does not return, and does nothing while init itself is stuck
+sleep 60
+echo b > /proc/sysrq-trigger

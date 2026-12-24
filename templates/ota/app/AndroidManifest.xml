@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="kr.npay.connect.update">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.RUN_USER_INITIATED_JOBS" />
+    <uses-permission android:name="android.permission.HIDE_OVERLAY_WINDOWS" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <application android:label="@string/app_name" android:icon="@drawable/ic_settings_update" android:theme="@style/Update"
+        android:allowBackup="false" android:directBootAware="true" android:usesCleartextTraffic="false"
+        android:supportsRtl="true" android:usesNonSdkApi="true">
+
+        <!-- No launcher entry: Settings shows this screen where Samsung's own entry would be. -->
+        <activity android:name=".UpdateActivity" android:exported="true" android:launchMode="singleTop"
+            android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="com.android.settings.action.IA_SETTINGS" />
+            </intent-filter>
+            <intent-filter android:priority="1">
+                <action android:name="android.settings.SYSTEM_UPDATE_SETTINGS" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data android:name="com.android.settings.category" android:value="com.android.settings.category.ia.homepage" />
+            <meta-data android:name="com.android.settings.title" android:resource="@string/app_name" />
+            <meta-data android:name="com.android.settings.icon" android:resource="@drawable/ic_settings_update" />
+            <meta-data android:name="com.android.settings.order" android:value="320000" />
+            <meta-data android:name="com.android.settings.keyhint" android:value="npay_software_update" />
+            <meta-data android:name="com.android.settings.keywords" android:resource="@string/keywords" />
+            <meta-data android:name="com.android.settings.support" android:value="GLOBAL,SkipDexMode" />
+            <meta-data android:name="com.android.settings.profile" android:value="primary_profile_only" />
+        </activity>
+
+        <service android:name=".UpdateJob" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />
+
+        <receiver android:name=".BootReceiver" android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

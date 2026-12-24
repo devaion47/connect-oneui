@@ -1,0 +1,51 @@
+#!/system/bin/sh
+# Boot logs (build option boot-debug), for a build that does not reach the home screen. They go to the
+# metadata partition: it is mounted before /data, survives formatting /data, and the installer can copy it
+# (brom_unlock.py logs) when USB debugging never comes up. Runs as root in our npay_boot domain.
+WAITED=0
+until grep -q ' /metadata ' /proc/mounts; do
+    WAITED=$((WAITED + 1))
+    [ "$WAITED" -gt 60 ] && exit 0
+    sleep 1
+done
+# This boot and the one before it. The partition is small and vold keeps its keys there, so a boot gets half of
+# the free space, 6 MB at most: a third for the kernel log, a sixth for the first lines of logcat, which the rotating
+# files lose, and the rest for three of those.
+LOG=/metadata/npay-log
+rm -rf "$LOG/previous"
+[ -d "$LOG/current" ] && mv "$LOG/current" "$LOG/previous"
+KB=$(df -k /metadata | while read -r _ _ _ FREE _; do echo "$FREE"; done | tail -n 1)
+KB=$((${KB:-4096} / 2))
+[ "$KB" -gt 6144 ] && KB=6144
+[ "$KB" -lt 512 ] && exit 0
+mkdir -p "$LOG/current" && cd "$LOG/current" || exit 0
+# The last kernel messages before a panic or a watchdog restart. They stay in RAM over a restart, not without power.
+for F in /sys/fs/pstore/*; do
+    [ -f "$F" ] && tail -c $((KB * 32)) "$F" > "last-${F##*/}"
+done
+dmesg -w | head -c $((KB / 3 * 1024)) > dmesg.txt &
+logcat -b all -v threadtime | head -c $((KB / 6 * 1024)) > logcat-first.txt &
+logcat -b all -v threadtime -f logcat.txt -r $((KB / 6)) -n 2 &
+# Ten minutes covers a first boot. sync, because a failing boot ends in a sudden restart. As soon as /data is
+# there, adb can pull a copy without root.
+SHARED=/data/local/tmp/npay-log
+MEMORY="/proc/swaps /proc/meminfo /proc/vmstat /proc/diskstats /proc/pressure/memory /proc/pressure/io
+/proc/sys/vm/swappiness /proc/sys/vm/watermark_scale_factor /sys/kernel/mm/lru_gen/enabled"
+for F in comp_algorithm disksize mm_stat backing_dev; do MEMORY="$MEMORY /sys/block/zram0/$F"; done
+for F in queue/scheduler queue/read_ahead_kb queue/nr_requests queue/discard_max_bytes device/name device/life_time; do
+    MEMORY="$MEMORY /sys/block/mmcblk0/$F"
+done
+for _ in $(seq 60); do
+    getprop > properties.txt
+    ps -A -o PID,PPID,STAT,NAME > processes.txt
+    # Compressed swap, memory pressure and eMMC queue: root only, so adb shell cannot read most of these.
+    for F in $MEMORY; do echo "== $F"; cat "$F"; done > memory.txt 2>&1
+    if [ -d "${SHARED%/*}" ]; then
+        rm -rf "$SHARED"
+        cp -r "$LOG" "$SHARED" && chown -R shell:shell "$SHARED" && chmod -R a+rX "$SHARED"
+    fi
+    sync
+    sleep 10
+done
+kill $(jobs -p)
+exit 0

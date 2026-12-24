@@ -1,0 +1,21 @@
+{
+  "backup.need_dump": "세션에 언락 전 백업이 없어요. '언락 전 백업' 단계를 먼저 진행해 주세요.",
+  "backup.no_serial": "시리얼을 알 수 없어요.",
+  "backup.serial.read": "device.json에 넣을 시리얼을 fastboot에서 읽어요.",
+  "backup.stock.exists": "순정 복구 파일(lpdump-a.txt, stock-system_a.img, device.json)이 이미 있어요.",
+  "backup.stock.failed": "순정 복구 파일을 만들지 못했어요.",
+  "backup.stock.label": "순정 복구 파일",
+  "backup.stock.some": "순정 복구 파일 일부만 있어요. 확인해 주세요: {path}",
+  "backup.sums.abort": "해시 기록 없이 진행하지 않아요.",
+  "backup.sums.ask": "세션의 백업 파일이 언락 전에 받은 그대로가 맞나요?",
+  "backup.sums.missing": "SHA256SUMS(백업 시점의 해시 기록)가 없어요.",
+  "backup.zip.already": "이미 있어요: {path}. 새로 만들지 않아요.",
+  "backup.zip.ask": "세션 폴더(약 33GB)를 npay-connect-{serial}.zip으로 묶어 보관할까요? 순정으로 돌아갈 유일한 사본이에요.",
+  "backup.zip.checking": "압축 검증",
+  "backup.zip.done": "순정 백업 zip: {path}. 다른 디스크에도 사본을 두길 권해요.",
+  "backup.zip.existing": "순정 백업 zip: {path} (지난번에 만들었어요)",
+  "backup.zip.from_zip": "이 세션은 zip({zip})에서 풀어 쓴 거예요.",
+  "backup.zip.packing": "백업 압축",
+  "backup.zip.purpose": "백업 zip",
+  "backup.zip.verify_explain": "압축한 zip을 SHA256SUMS와 대조해 확인해요."
+}

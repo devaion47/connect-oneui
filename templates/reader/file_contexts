@@ -1,0 +1,3 @@
+/system/bin/npay-reader          u:object_r:npay_reader_exec:s0
+/dev/socket/npay-reader          u:object_r:npay_socket:s0
+/data/misc/npay-reader(/.*)?     u:object_r:npay_reader_data:s0

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- How bright the light is as time goes from left to right. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="64dp" android:height="14dp"
+    android:viewportWidth="64" android:viewportHeight="14" android:tint="@color/accent">
+    <path android:fillColor="#FFFFFF" android:pathData="M4,3H60A4,4 0,0 1,60 11H4A4,4 0,0 1,4 3Z" />
+</vector>

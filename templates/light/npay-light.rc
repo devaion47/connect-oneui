@@ -1,0 +1,15 @@
+on post-fs-data
+    mkdir /data/misc/npay-light 0700 system system
+    restorecon_recursive /data/misc/npay-light
+
+# npay-reader.rc hands the LED files to system and then starts npay-reader. init reads the rc files in the order of their
+# names, so an "on boot" here would run before that one.
+on property:init.svc.npay-reader=running
+    start npay-light
+
+service npay-light /system/bin/npay-light
+    class late_start
+    disabled
+    user system
+    group system
+    socket npay-light stream 0666 system shell

@@ -1,0 +1,32 @@
+service npay-bootlog /system/bin/sh /system/bin/npay-bootlog
+    user root
+    group root system log
+    seclabel u:r:npay_boot:s0
+    oneshot
+    disabled
+
+on init
+    start npay-bootlog
+
+# Compare memory reclaim with and without MGLRU, no new image needed: adb shell setprop debug.npay.mglru 7 (on) or 0.
+on property:debug.npay.mglru=*
+    write /sys/kernel/mm/lru_gen/enabled ${debug.npay.mglru}
+
+# Try speeds, no new image needed: adb shell setprop debug.npay.uclamp 60 lets the app on the screen run at 60% of the fastest
+# core or more. The stock power HAL writes the same file whenever an app opens, so set another value and this one again.
+on property:debug.npay.uclamp=*
+    write /dev/cpuctl/top-app/cpu.uclamp.min ${debug.npay.uclamp}
+
+# The same for the group of the system screens while they are closed (SystemUI: the notification panel starts to open there).
+on property:debug.npay.uclamp.fg=*
+    write /dev/cpuctl/foreground/cpu.uclamp.min ${debug.npay.uclamp.fg}
+
+on property:debug.npay.min_freq.little=*
+    write /sys/devices/system/cpu/cpufreq/policy0/scaling_min_freq ${debug.npay.min_freq.little}
+
+on property:debug.npay.min_freq.big=*
+    write /sys/devices/system/cpu/cpufreq/policy6/scaling_min_freq ${debug.npay.min_freq.big}
+
+# Start the screen (and with it every app) again to use other debug.sf.* and debug.renderengine.* values.
+on property:debug.npay.restart=screen
+    restart surfaceflinger

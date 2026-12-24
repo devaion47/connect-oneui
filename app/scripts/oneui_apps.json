@@ -1,0 +1,230 @@
+{
+  "drop": [
+    {
+      "reason": "Play 스토어에서 다시 받을 수 있는 Google 앱",
+      "paths": [
+        "/system/product/app/BardShell",
+        "/system/product/app/Chrome",
+        "/system/product/app/Duo",
+        "/system/product/app/Gmail2",
+        "/system/product/app/GoogleCalendarSyncAdapter",
+        "/system/product/app/Maps",
+        "/system/product/app/YouTube",
+        "/system/product/priv-app/Messages",
+        "/system/product/priv-app/Velvet"
+      ]
+    },
+    {
+      "reason": "Google 부가 기능(기기 간 복원, 자녀 보호, 통신사, eSIM, 온디바이스 AI)",
+      "paths": [
+        "/system/app/PlayAutoInstallConfig",
+        "/system/product/app/GoogleLpaOverlay",
+        "/system/product/priv-app/AndroidSystemIntelligence",
+        "/system/product/priv-app/CarrierWifi",
+        "/system/product/priv-app/CrossDeviceServices",
+        "/system/product/priv-app/FamilyLinkParentalControls",
+        "/system/product/priv-app/GoogleRestore",
+        "/system/product/priv-app/PrivateComputeServices",
+        "/system/product/priv-app/SearchSelector",
+        "/system/product/priv-app/Turbo"
+      ]
+    },
+    {
+      "reason": "삼성 NPU·DSP나 클라우드가 있어야 하는 AI 서비스",
+      "paths": [
+        "/system/app/VisualCloudCore",
+        "/system/priv-app/KnoxNeuralNetworkRuntime",
+        "/system/priv-app/RubinVersion38",
+        "/system/priv-app/SamsungCoreServices",
+        "/system/priv-app/SamsungCoreServices-Stub",
+        "/system/priv-app/SamsungIntelliVoiceServices",
+        "/system/priv-app/SamsungSmartSuggestions",
+        "/system/priv-app/vexfwk_service"
+      ]
+    },
+    {
+      "reason": "삼성 카메라 HAL이 있어야 하는 카메라 앱과 그 자료",
+      "paths": [
+        "/system/app/BGMProvider",
+        "/system/cameradata",
+        "/system/priv-app/SamSungCamera",
+        "/system/saiv"
+      ]
+    },
+    {
+      "reason": "전화·문자·긴급 연락(단말에 음성 통화가 없음)",
+      "paths": [
+        "/system/app/HiyaService",
+        "/system/app/ImsSettings",
+        "/system/app/MessageGuardSync",
+        "/system/app/SafetyInformation",
+        "/system/app/SmartTethering",
+        "/system/app/sveservice",
+        "/system/priv-app/CallAssistant",
+        "/system/priv-app/CallBGProvider",
+        "/system/priv-app/EmergencySOS",
+        "/system/priv-app/ImsLogger",
+        "/system/priv-app/SamsungDialer",
+        "/system/priv-app/SamsungInCallUI",
+        "/system/priv-app/SamsungMessages",
+        "/system/priv-app/SecondConnection",
+        "/system/priv-app/SendHelpMessage",
+        "/system/priv-app/SmartCallProvider",
+        "/system/priv-app/TelephonyUI",
+        "/system/priv-app/imsservice"
+      ]
+    },
+    {
+      "reason": "전화나 다른 삼성 기기가 있어야 하는 연결 기능과 홍보 앱(스토어에서 받을 수 있는 것 포함)",
+      "paths": [
+        "/system/app/AllShareAware",
+        "/system/app/AllshareMediaShare",
+        "/system/app/DAAgent",
+        "/system/app/DailyBoard",
+        "/system/app/Fast",
+        "/system/app/GearManagerStub",
+        "/system/app/KidsHome_Installer",
+        "/system/app/MAPSAgent",
+        "/system/app/MdecService",
+        "/system/app/ParentalCare",
+        "/system/app/WifiGuider",
+        "/system/priv-app/AutoHotspotMDE",
+        "/system/priv-app/BeaconManager",
+        "/system/priv-app/BudsUniteManager",
+        "/system/priv-app/EasySetup",
+        "/system/priv-app/Fmm",
+        "/system/priv-app/LinkToWindowsService",
+        "/system/priv-app/MyGalaxyService",
+        "/system/priv-app/OneDrive_Samsung_v3",
+        "/system/priv-app/YourPhone_Stub"
+      ]
+    },
+    {
+      "reason": "삼성 하드웨어 키가 있어야 하는 Knox·기업 관리 기능(KnoxGuard는 빼거나 끄면 부팅마다 잠금 화면이 뜨므로 반드시 남긴다)",
+      "paths": [
+        "/system/app/MDMApp",
+        "/system/app/PrivateAccessTokens",
+        "/system/app/Securitybrief",
+        "/system/app/UniversalMDMClient",
+        "/system/priv-app/DeviceBasedServiceConsent",
+        "/system/priv-app/EnhancedAttestationAgent",
+        "/system/priv-app/KnoxERAgent",
+        "/system/priv-app/KnoxFrameBufferProvider",
+        "/system/priv-app/KnoxZtFramework",
+        "/system/priv-app/SKMSAgent",
+        "/system/priv-app/SecAppSeparation",
+        "/system/priv-app/SecureFolder",
+        "/system/priv-app/knoxanalyticsagent"
+      ]
+    },
+    {
+      "reason": "삼성 펌웨어 업데이트·원격 설정·수집",
+      "paths": [
+        "/system/app/DsmsAPK",
+        "/system/app/GalaxyResourceUpdater",
+        "/system/priv-app/AppUpdateCenter",
+        "/system/priv-app/DeviceQualityAgent38",
+        "/system/priv-app/DiagMonAgent97",
+        "/system/priv-app/FotaAgent",
+        "/system/priv-app/OMCAgent5",
+        "/system/priv-app/SCPMAgent",
+        "/system/priv-app/SDMConfig",
+        "/system/priv-app/SOAgent77",
+        "/system/priv-app/WarrantyCare"
+      ]
+    },
+    {
+      "reason": "시스템을 /data에서 켜 보는 앱(DSU). 무선 업데이트도 새 시스템을 이렇게 한 번 켜 보는데, 그동안 이 앱이 '다시 시작'과 '버리기' 알림을 띄운다. 옮기는 중에 '버리기'를 누르면 반쯤 쓴 시스템으로 켜진다",
+      "paths": [
+        "/system/priv-app/DynamicSystemInstallationService"
+      ]
+    },
+    {
+      "reason": "공장·진단·보안 도구. SamsungDeviceHealthManagerService는 삼성이 아닌 기기에서 계속 죽어 재부팅을 부른다",
+      "paths": [
+        "/system/app/AASAservice",
+        "/system/app/DRParser",
+        "/system/app/DeviceKeystring",
+        "/system/app/FactoryAPP_HST11",
+        "/system/app/Rampart",
+        "/system/app/SmartManager_v6_DeviceSecurity",
+        "/system/app/Traceur",
+        "/system/hidden",
+        "/system/priv-app/DeviceDiagnostics",
+        "/system/priv-app/MobileWips",
+        "/system/priv-app/SamsungDeviceHealthManagerService",
+        "/system/priv-app/SohService"
+      ]
+    },
+    {
+      "reason": "삼성 음성 읽기와 목소리(한국어 목소리가 없음)",
+      "paths": [
+        "/system/app/SamsungTTSVoice_en_US_f00",
+        "/system/app/SamsungTTSVoice_pt_BR_f00",
+        "/system/app/SamsungTTSVoice_vi_VN_f00",
+        "/system/app/SamsungTTS_subset_A"
+      ]
+    },
+    {
+      "reason": "뺀 앱만 쓰는 카메라·통화 라이브러리",
+      "paths": [
+        "/system/lib/libamipengine.so",
+        "/system/lib/libjni_cpuutil_custom.so",
+        "/system/lib/libjni_hperf_controller_custom.so",
+        "/system/lib/libjni_imageutil_custom.so",
+        "/system/lib/libjni_mp_imageutil.so",
+        "/system/lib/libmediarelayengine.so",
+        "/system/lib/libpalmMobileDetectorFull.camera.samsung.so",
+        "/system/lib64/libBST3DDNS.so",
+        "/system/lib64/libBSTAiScene.so",
+        "/system/lib64/libBSTBeauty.so",
+        "/system/lib64/libBSTCameraSef.so",
+        "/system/lib64/libBSTDocShadowRemove.so",
+        "/system/lib64/libBSTDualCamBokehSef.so",
+        "/system/lib64/libBSTHDRDETECT.so",
+        "/system/lib64/libBSTMultiExpoGainHDR.so",
+        "/system/lib64/libBSTSingleAIBokehSef.so",
+        "/system/lib64/libBSTSingleAIDoc.so",
+        "/system/lib64/libBSTSpecialEffectSef.so",
+        "/system/lib64/libBSTYuvNight.so",
+        "/system/lib64/libBstStick2D.so",
+        "/system/lib64/libamipengine.so",
+        "/system/lib64/libaresdns.so",
+        "/system/lib64/libbst_mosaic.so",
+        "/system/lib64/libcaf.so",
+        "/system/lib64/libjniBstAiDoc.so",
+        "/system/lib64/libjniBstBeauty.so",
+        "/system/lib64/libjniBstBeautyBokehSEF.so",
+        "/system/lib64/libjniBstSticker.so",
+        "/system/lib64/libjni_cpuutil_custom.so",
+        "/system/lib64/libjni_hperf_controller_custom.so",
+        "/system/lib64/libjni_imageutil_custom.so",
+        "/system/lib64/libjni_mp_imageutil.so",
+        "/system/lib64/libjni_palmselfie.so",
+        "/system/lib64/libmediarelayengine.so",
+        "/system/lib64/libpalmMobileDetectorFull.camera.samsung.so",
+        "/system/lib64/libsamsung_videoengine_9_0.so",
+        "/system/lib64/libsec-ims.so",
+        "/system/lib64/libsvejni.so"
+      ]
+    }
+  ],
+  "userdata_apps": [
+    {
+      "name": "SBrowser",
+      "package": "com.sec.android.app.sbrowser"
+    },
+    {
+      "name": "ClockPackage",
+      "package": "com.sec.android.app.clockpackage"
+    },
+    {
+      "name": "SamsungCalendar",
+      "package": "com.samsung.android.calendar"
+    },
+    {
+      "name": "SecCalculator_R",
+      "package": "com.sec.android.app.popupcalculator"
+    }
+  ]
+}

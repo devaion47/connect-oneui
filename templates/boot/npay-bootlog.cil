@@ -1,0 +1,7 @@
+; Diagnostic builds only (build option boot-debug). npay-bootlog lists every property and process. npay_boot is
+; permissive, so this works without these rules, but each denial is logged, and thousands of lines would push
+; the start of the boot out of the size-capped logs. Read-only.
+(allow npay_boot property_type (file (getattr open read map)))
+(allow npay_boot domain (dir (getattr open read search)))
+(allow npay_boot domain (file (getattr open read)))
+(allow npay_boot domain (lnk_file (getattr read)))

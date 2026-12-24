@@ -1,0 +1,13 @@
+{
+  "common.cancel": "취소",
+  "common.duration.hours": "{h}시간 {m}분",
+  "common.duration.minutes": "{m}분 {s}초",
+  "common.duration.seconds": "{s}초",
+  "common.language.en": "English",
+  "common.language.ko": "한국어",
+  "common.no": "아니요",
+  "common.ok": "확인",
+  "common.proceed": "진행하기",
+  "common.stop": "멈춤",
+  "common.yes": "예"
+}

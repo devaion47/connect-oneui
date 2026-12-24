@@ -1,0 +1,16 @@
+{
+  "compile_ours.help.android_jar": "android.jar from SDK Platform 35",
+  "compile_ours.help.d8": "d8 from Build Tools (aapt2 must be next to it)",
+  "compile_ours.help.description": "Compiles and signs our programs and apps that go into the image. Only the person who makes the release needs this.",
+  "compile_ours.help.hw_test_keystore": "Signing key (PKCS12) for the test app. Created if missing, with its password in <key>.pass beside it (default work/keys/npay-hwtest.p12)",
+  "compile_ours.help.kotlinc": "Kotlin 2.1.21 compiler",
+  "compile_ours.help.ndk": "Android NDK r27c directory",
+  "compile_ours.help.ota_key": "Key (PEM) that signs the updates. The build stops if it is missing. Create it once with ota_keys.py and use the same key for later builds (default work/keys/ota.pem)",
+  "compile_ours.help.ota_url": "HTTPS address the updates are served from. For GitHub releases: https://github.com/<account>/<repository>/releases/latest/download/",
+  "compile_ours.help.ota_version": "Version of this build (integer). The device only takes a higher version. The default is the current time (UTC, yyyymmddHHMM)",
+  "compile_ours.help.out": "New folder for the result (default prebuilt)",
+  "compile_ours.ota.bad_url": "This address cannot be used: {url}. It must start with https:// and contain no login, ? or #.",
+  "compile_ours.ota.bad_version": "This version cannot be used: {version}. Enter an integer of 1 to 16 digits.",
+  "compile_ours.ota.no_key": "The key that signs updates is missing: {path}. If a device already has a build with updates over the air, put the ota.pem used back then here. With another key, that device can't get updates. For the first build, create it with: python app/scripts/ota_keys.py \"{path}\"",
+  "compile_ours.out_exists": "This folder already exists: {path}. Delete it or choose another one."
+}

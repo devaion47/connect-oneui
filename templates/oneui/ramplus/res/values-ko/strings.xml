@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ram_plus_selection_change_description">압축해서 보관할 최대 용량을 고르세요. RAM 안에 보관하고 저장공간은 쓰지 않아요.</string>
+    <string name="ram_plus_selection_change_description_phone">오래 쓰지 않은 앱의 내용을 압축해서 RAM 안에 보관해요. 저장공간은 쓰지 않아요.\n\n고른 크기는 압축하기 전을 기준으로 한 최대 용량이에요. 미리 차지하지 않고, 보관한 내용의 약 3분의 1만큼만 RAM을 써요.\n\n앱을 많이 열어 두려면 4GB를 고르세요. 끄면 2GB로 동작해요.</string>
+    <string name="ram_plus_selection_change_description_tablet">오래 쓰지 않은 앱의 내용을 압축해서 RAM 안에 보관해요. 저장공간은 쓰지 않아요.\n\n고른 크기는 압축하기 전을 기준으로 한 최대 용량이에요. 미리 차지하지 않고, 보관한 내용의 약 3분의 1만큼만 RAM을 써요.\n\n앱을 많이 열어 두려면 4GB를 고르세요. 끄면 2GB로 동작해요.</string>
+    <string name="ram_plus_restart_dialog_title">단말을 다시 시작할까요?</string>
+    <string name="ram_plus_restart_dialog_message">RAM Plus의 크기를 바꾸려면 단말을 다시 시작해야 해요.</string>
+    <string name="ram_plus_restart_dialog_message_tablet">RAM Plus의 크기를 바꾸려면 단말을 다시 시작해야 해요.</string>
+    <string name="ram_plus_turn_off_dialog_message">RAM Plus를 끄려면 단말을 다시 시작해야 해요. 끈 뒤에는 2GB로 동작해요.</string>
+    <string name="ram_plus_turn_off_dialog_message_tablet">RAM Plus를 끄려면 단말을 다시 시작해야 해요. 끈 뒤에는 2GB로 동작해요.</string>
+    <string name="ram_plus_turn_on_dialog_message">RAM Plus를 켜려면 단말을 다시 시작해야 해요.</string>
+    <string name="ram_plus_turn_on_dialog_message_tablet">RAM Plus를 켜려면 단말을 다시 시작해야 해요.</string>
+</resources>

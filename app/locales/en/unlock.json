@@ -1,0 +1,22 @@
+{
+  "unlock.already": "Already unlocked. Skipping.",
+  "unlock.choice.locked": "Locked: unlock seccfg",
+  "unlock.choice.unknown": "Not sure: enter fastboot and read the unlocked value",
+  "unlock.choice.unlocked": "Already unlocked: skip this step",
+  "unlock.confirm.explain": "Check: power the device again and read unlocked and secure in the bootloader.",
+  "unlock.confirm.failed": "Not unlocked=yes, secure=no.",
+  "unlock.confirm.ok": "Unlock confirmed.",
+  "unlock.mode.locked": "locked",
+  "unlock.mode.question": "This device's bootloader state",
+  "unlock.mode.read_failed": "Couldn't read the unlocked value.",
+  "unlock.mode.saved": "Checkpoint: the bootloader state was recorded as '{mode}'.",
+  "unlock.mode.unlocked": "unlocked",
+  "unlock.need_dump": "The pre-unlock backup (five files and SHA256SUMS) is missing. Run the 'Pre-unlock backup' step first.",
+  "unlock.recorded": "The session has an unlock record (seccfg-after.bin). Checking it again from the files.",
+  "unlock.recorded.check_failed": "Checking the unlock record failed.",
+  "unlock.write.detail": "Writes the unlocked state to the seccfg partition. After unlocking, the stock userdata can't be read and may need to be wiped.",
+  "unlock.write.explain": "unlock — seccfg is the only partition written to the device.",
+  "unlock.write.failed": "Unlock failed. See the log in the session folder.",
+  "unlock.write.label": "Unlocking seccfg",
+  "unlock.write.notice": "When prompted, unplug and replug the 12 V adapter."
+}

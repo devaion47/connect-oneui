@@ -1,0 +1,22 @@
+{
+  "session_pick.chosen": "세션: {path}",
+  "session_pick.explain": "세션 폴더에 언락 전 백업, 로그, 순정 복구 파일을 둬요. 새 기기면 새 폴더를, 이미 받아 둔 백업이 있으면 그 폴더나 zip을 골라 주세요.",
+  "session_pick.fastboot.failed": "bootloader fastboot에 들어가지 못했어요.",
+  "session_pick.fastboot.label": "fastboot 진입",
+  "session_pick.fastboot.not_one": "fastboot 기기가 한 대가 아니에요: {rows}",
+  "session_pick.fastboot.notice": "기기를 bootloader fastboot로 전환해요. 12V 어댑터와 USB-C를 연결해 두세요. Android가 켜져 있으면 어댑터를 뽑았다 다시 꽂고, 화면이 꺼져 있으면 전원 버튼을 3초 이상 눌러 주세요.",
+  "session_pick.fastboot.retry": "fastboot에 들어가지 못했어요. 다시 시도할까요?",
+  "session_pick.no_fastboot": "fastboot가 없어요. 의존성 단계에서 도구를 설치해 주세요.",
+  "session_pick.no_zip": "zip이 없어요: {path}",
+  "session_pick.probe_failed": "fastboot 조회에 실패했어요.",
+  "session_pick.question": "세션 폴더 또는 백업 zip",
+  "session_pick.serial.checkpoint_mismatch": "체크포인트의 기기({saved})와 지금 연결된 기기({found})가 달라요.",
+  "session_pick.serial.confirm": "fastboot devices: {serial}\n이 시리얼의 기기가 작업 대상이 맞나요?",
+  "session_pick.serial.session_mismatch": "연결된 기기({found})가 세션의 device.json에 기록된 기기({recorded})와 달라요.",
+  "session_pick.serial.unconfirmed": "대상 기기를 확인하지 못했어요.",
+  "session_pick.unzip.abort": "세션 없이는 진행할 수 없어요.",
+  "session_pick.unzip.ask": "풀까요?",
+  "session_pick.unzip.explain": "zip을 {dest}에 풀어요 (약 33GB).",
+  "session_pick.unzip.label": "zip 풀기",
+  "session_pick.unzip.purpose": "zip 풀기"
+}

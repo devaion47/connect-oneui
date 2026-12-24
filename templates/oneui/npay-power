@@ -1,0 +1,19 @@
+#!/system/bin/sh
+# Draw the app on the screen with the two fast cores.
+#
+# The kernel starts every frame on the slow cores, where it takes about twice as long. A minimum speed for the group of the
+# app on the screen (uclamp, in % of the fastest core) keeps its threads on the fast ones. The stock power service writes
+# this number again after every app start, from a table in the vendor partition. So a changed copy of the table covers it
+# before the service starts, and goes away after the boot.
+TABLE=/vendor/etc/powercontable.xml
+COPY=/dev/npay-power.xml
+
+if [ "$1" = done ]; then
+    umount $TABLE && rm $COPY
+    exit 0
+fi
+# 60 is what the stock table asks for while something scrolls (MTKPOWER_HINT_UX_SCROLLING; nothing in this system sends it).
+sed '/"PERF_RES_SCHED_UCLAMP_MIN_TA"/,/<\/CMD>/s|<DefaultValue>0</DefaultValue>|<DefaultValue>60</DefaultValue><InitWrite>1</InitWrite>|' $TABLE > $COPY || exit 0
+if cmp -s $TABLE $COPY; then exit 0; fi  # another table: leave it alone
+chmod 644 $COPY && chcon u:object_r:vendor_configs_file:s0 $COPY && mount -o bind $COPY $TABLE
+exit 0

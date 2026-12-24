@@ -1,0 +1,15 @@
+# IR LED 서비스. 흑백(IR) 카메라가 열려 있는 동안만 LED를 켠다(templates/ir/service.cpp).
+on boot
+    chown system system /sys{{ led }}brightness
+    chmod 0600 /sys{{ led }}brightness
+
+# 부팅이 끝난 뒤에 띄운다. 카메라 NDK는 카메라 목록 전에 system_server의 가상 장치 관리자를 기다리는데,
+# on boot에 띄우면 그 서비스가 아직 없어 돌아오지 못했다(2026-12-20 실기기)
+on property:sys.boot_completed=1
+    start npay-ir
+
+service npay-ir /system/bin/npay-ir
+    class late_start
+    disabled
+    user system
+    group system

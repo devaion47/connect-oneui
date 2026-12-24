@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Entry icon for the Settings home page (its slot is 26dp square). Own drawing. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="26dp" android:height="26dp"
+    android:viewportWidth="26" android:viewportHeight="26">
+    <path android:fillColor="#2F6FE4" android:pathData="M13,0A13,13 0,1 1,13 26A13,13 0,1 1,13 0Z" />
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="1.7" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M18.6,11.2A6,6 0,0 0,7.6 10.4M7.4,14.8A6,6 0,0 0,18.4 15.6M7.3,7.4V10.7H10.6M18.7,18.6V15.3H15.4" />
+</vector>

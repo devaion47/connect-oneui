@@ -1,0 +1,7 @@
+{
+  "archive.exists": "Already exists: {path}",
+  "archive.session_not_one": "There should be exactly one emmc_user_full.bin.",
+  "archive.sums_exists": "SHA256SUMS already exists.",
+  "archive.zip_mismatch": "{name} in the zip does not match SHA256SUMS. The zip was deleted.",
+  "archive.zip_outside": "A path in the zip points outside the extract folder: {name}"
+}

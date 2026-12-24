@@ -1,0 +1,9 @@
+service npay-dexopt /system/bin/sh /system/bin/npay-dexopt
+    user shell
+    group shell
+    seclabel u:r:shell:s0
+    oneshot
+    disabled
+
+on property:sys.boot_completed=1
+    start npay-dexopt

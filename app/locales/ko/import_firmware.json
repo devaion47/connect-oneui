@@ -1,0 +1,13 @@
+{
+  "import_firmware.damaged": "펌웨어 파일이 깨졌거나 아는 형식이 아니에요: {part}",
+  "import_firmware.help.description": "삼성 순정 펌웨어(SM-X133, One UI 9)로 ROM 빌드에 쓸 베이스 이미지를 만들어요. 임시로 16GB 안팎의 공간이 필요해요.",
+  "import_firmware.help.firmware": "삼성 순정 펌웨어 zip (안에 AP_X133DXU5CZK3_…tar.md5와 CSC_KOO_…tar.md5가 있어야 해요)",
+  "import_firmware.help.out": "만들 베이스 이미지 파일 (.img, 아직 없는 이름)",
+  "import_firmware.out_exists": "같은 이름의 파일이 이미 있어요: {path}",
+  "import_firmware.stage.hash": "만든 베이스 이미지의 SHA-256을 확인해요.",
+  "import_firmware.stage.read": "펌웨어를 풀어요(system, product, system_ext, 한국어 자료).",
+  "import_firmware.stage.tree": "파일을 하나로 합치고 이 단말에서 쓸 수 없는 앱을 빼요.",
+  "import_firmware.stage.write": "베이스 이미지를 써요.",
+  "import_firmware.unexpected": "만든 이미지가 확인된 값과 달라요. 펌웨어 zip이 순정 그대로인지 확인해 주세요. (크기 {size}, SHA-256 {sha256})",
+  "import_firmware.unsupported": "이 펌웨어는 쓸 수 없어요. Galaxy Tab A11 Wi-Fi(SM-X133) 한국용 {build}의 zip이 필요해요."
+}

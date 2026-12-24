@@ -1,0 +1,13 @@
+{
+  "ota_keys.created": "Created the key that signs updates over the air: {path}. Whoever has this file can put any system on the device, and without it later updates need the PC. Keep a safe copy somewhere else too.",
+  "ota_keys.exists": "An existing key is not replaced: {path}. Devices with a build made with this key only accept updates signed with it.",
+  "ota_keys.help.description": "Creates the key that signs updates over the air, or puts the key you already use in place. Each key has its own folder on the server, so if a device already has such a build, use the same key instead of a new one.",
+  "ota_keys.help.from": "copy this key file instead of creating a new key",
+  "ota_keys.help.id": "copy the --from key only if it matches this value (ota.key in the build's manifest.json)",
+  "ota_keys.help.path": "file for the key (keys/ota.pem in the output folder)",
+  "ota_keys.id_alone": "--id needs --from.",
+  "ota_keys.kept": "Copied the signing key you already use to {path}.",
+  "ota_keys.missing": "File not found: {path}",
+  "ota_keys.not_key": "This file can't be used as the update signing key: {path}. Choose the ota.pem that was created for the build.",
+  "ota_keys.other": "This is not the key the earlier build was made with: {path}. Choose the ota.pem used back then."
+}

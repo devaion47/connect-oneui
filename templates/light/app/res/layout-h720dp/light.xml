@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A tall window: the preview stays in sight while the choices scroll. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/page"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+
+    <kr.npay.connect.light.Column android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal" android:orientation="vertical" android:paddingHorizontal="16dp">
+        <include layout="@layout/head" />
+    </kr.npay.connect.light.Column>
+
+    <ScrollView android:id="@+id/scroll" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:fadingEdgeLength="16dp" android:requiresFadingEdge="vertical">
+
+        <kr.npay.connect.light.Column android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal" android:orientation="vertical" android:paddingHorizontal="16dp"
+            android:paddingBottom="12dp">
+            <include layout="@layout/choices" />
+        </kr.npay.connect.light.Column>
+    </ScrollView>
+</LinearLayout>

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/page"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:clipToPadding="false"
+    android:fillViewport="true">
+
+    <kr.npay.connect.update.Column android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal" android:orientation="vertical" android:paddingHorizontal="16dp"
+        android:paddingBottom="24dp">
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="64dp" android:gravity="center_vertical">
+            <ImageButton android:id="@+id/back" android:layout_width="48dp" android:layout_height="48dp"
+                android:background="?android:attr/selectableItemBackgroundBorderless" android:contentDescription="@string/back"
+                android:src="@drawable/ic_back" />
+            <TextView android:id="@+id/title" style="@style/Label" android:layout_width="0dp" android:layout_weight="1"
+                android:accessibilityHeading="true" android:paddingHorizontal="8dp" android:text="@string/app_name"
+                android:textSize="22sp" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Card">
+            <TextView android:id="@+id/headline" style="@style/Label" android:accessibilityHeading="true"
+                android:accessibilityLiveRegion="polite" android:textSize="22sp" />
+            <TextView android:id="@+id/detail" style="@style/Label.Soft" android:layout_marginTop="6dp"
+                android:textSize="15sp" />
+            <ProgressBar android:id="@+id/progress" style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp"
+                android:progressBackgroundTint="@color/track" android:progressTint="@color/accent" />
+            <TextView android:id="@+id/problem" style="@style/Label.Soft" android:layout_marginTop="12dp"
+                android:accessibilityLiveRegion="assertive" android:textColor="@color/warning" android:textSize="15sp" />
+            <Button android:id="@+id/first" style="@style/Action" />
+            <Button android:id="@+id/second" style="@style/Action.Quiet" />
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/notes_card" style="@style/Card">
+            <TextView style="@style/Label" android:accessibilityHeading="true" android:text="@string/notes" />
+            <TextView android:id="@+id/notes" style="@style/Label.Soft" android:layout_marginTop="8dp"
+                android:lineSpacingMultiplier="1.15" android:textSize="15sp" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Card">
+            <Switch android:id="@+id/auto" style="@style/Label" android:layout_marginTop="-10dp" android:minHeight="48dp" android:text="@string/auto_download" />
+            <TextView style="@style/Label.Soft" android:layout_marginTop="-8dp" android:text="@string/auto_download_detail" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Card">
+            <TextView style="@style/Label" android:text="@string/this_version" />
+            <TextView android:id="@+id/version" style="@style/Label.Soft" />
+            <TextView style="@style/Label" android:layout_marginTop="16dp" android:text="@string/security_patch" />
+            <TextView android:id="@+id/patch" style="@style/Label.Soft" />
+            <TextView style="@style/Label" android:layout_marginTop="16dp" android:text="@string/last_update" />
+            <TextView android:id="@+id/last" style="@style/Label.Soft" />
+        </LinearLayout>
+    </kr.npay.connect.update.Column>
+</ScrollView>

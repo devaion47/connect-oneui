@@ -1,0 +1,14 @@
+{
+  "steps.backup.detail": "Stock slot A recovery files and the backup zip",
+  "steps.backup.title": "Stock backup",
+  "steps.build.detail": "Makes system.img from the Samsung firmware zip",
+  "steps.build.title": "Build ROM",
+  "steps.dump.detail": "Read the whole eMMC over BROM (about 80 min, read-only)",
+  "steps.dump.title": "Pre-unlock backup",
+  "steps.install.detail": "Write slot A and reboot",
+  "steps.install.title": "Install ROM",
+  "steps.setup.detail": "adb and fastboot, Python environment, OS components",
+  "steps.setup.title": "Dependencies",
+  "steps.unlock.detail": "Unlock seccfg and confirm it in the bootloader",
+  "steps.unlock.title": "Bootloader unlock"
+}
