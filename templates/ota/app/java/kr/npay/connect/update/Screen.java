@@ -1,8 +1,11 @@
 package kr.npay.connect.update;
 
 import android.content.Context;
+import android.text.SpannableStringBuilder;
+import android.text.Spanned;
 import android.text.format.DateUtils;
 import android.text.format.Formatter;
+import android.text.style.TextAppearanceSpan;
 import android.view.View;
 import android.widget.Button;
 import android.widget.ProgressBar;
@@ -32,6 +35,8 @@ final class Screen {
         this.root = root;
         this.context = root.getContext();
         this.act = act;
+        ((TextView) root.findViewById(R.id.auto)).setText(new SpannableStringBuilder(string(R.string.auto_download)).append("\n")
+                .append(string(R.string.auto_download_detail), new TextAppearanceSpan(context, R.style.Detail), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE));
     }
 
     void show(State s) {

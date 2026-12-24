@@ -1,0 +1,3 @@
+/system/bin/npay-display         u:object_r:npay_display_exec:s0
+/dev/socket/npay-display         u:object_r:npay_display_socket:s0
+/data/misc/npay-display(/.*)?    u:object_r:npay_display_data:s0

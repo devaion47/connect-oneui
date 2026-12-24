@@ -11,6 +11,7 @@ import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.text.format.DateFormat;
 import android.text.style.TextAppearanceSpan;
+import android.util.TypedValue;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.GridLayout;
@@ -200,9 +201,9 @@ final class Screen {
 
         ((RadioButton) root.findViewById(TIMES[s.when])).setChecked(true);
         quiet.setChecked(s.quiet);
-        text(R.id.quiet_detail, string(s.quiet && s.from == s.until ? R.string.quiet_never : R.string.quiet_detail));
-        text(R.id.from, label(string(R.string.quiet_from), time(s.from), R.style.TimeValue));
-        text(R.id.until, label(string(R.string.quiet_until), time(s.until), R.style.TimeValue));
+        text(R.id.quiet, label(string(R.string.quiet), string(s.quiet && s.from == s.until ? R.string.quiet_never : R.string.quiet_detail), R.style.Detail));
+        text(R.id.from, label(string(R.string.quiet_from), time(s.from), R.style.Detail_Value));
+        text(R.id.until, label(string(R.string.quiet_until), time(s.until), R.style.Detail_Value));
     }
 
     /** 미리 보기에서 한 곳의 이름 아래에 적는 것. */
@@ -294,10 +295,13 @@ final class Screen {
     private void mix() { s.paint(zone, Color.HSVToColor(hsv) & 0xFFFFFF); }
 
     private void tiles(GridLayout grid, int pictures, IntConsumer choose) {
+        TypedValue mark = new TypedValue();
+        context.getTheme().resolveAttribute(android.R.attr.listChoiceIndicatorSingle, mark, true);
         TypedArray picture = context.getResources().obtainTypedArray(pictures);
         for (int i = 0; i < picture.length(); i++) {
             int value = i;
-            option(grid, R.style.Tile, () -> choose.accept(value)).setCompoundDrawablesRelativeWithIntrinsicBounds(null, picture.getDrawable(i), null, null);
+            RadioButton tile = option(grid, R.style.Tile, () -> choose.accept(value));  // 그림, 이름, 그 아래에 동그란 단추
+            tile.setCompoundDrawablesRelativeWithIntrinsicBounds(null, context.getDrawable(picture.getResourceId(i, 0)), null, context.getDrawable(mark.resourceId));
         }
         picture.recycle();
     }

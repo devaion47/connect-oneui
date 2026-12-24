@@ -63,18 +63,20 @@ If you skipped too many versions to update over the air, the terminal tells you.
 
 - Only the system changes. The stock kernel and drivers stay. The terminal shows up as an SM-X133.
 - **Settings > LED light**: controls the color and effects of the front LEDs.
+- **Settings > Display > Screen color**: changes the color temperature. It can be warmer only at night or follow the light in the room. To follow the light it opens the camera for a moment every 5 minutes, but no picture is saved or sent.
+- **Double tap to wake and touch sensitivity**: the Samsung settings also work on this terminal.
 - **RAM Plus**: choose 2 GB or 4 GB of compressed memory. It does not use storage.
 - **Hardware check**: an app for checking the screen, sound, cameras, and card reader yourself.
 - Torn or missing sounds, screen corners, and the vibration and GPS services were fixed for this terminal.
 
 ## What has been checked
 
-Installing, the screen, sound, Wi-Fi, Bluetooth, cameras, and over-the-air updates were checked on one terminal (2026-12-22 to 24). These have not been checked yet.
+Installing, the screen, sound, Wi-Fi, Bluetooth, cameras, double tap to wake, screen color, and over-the-air updates were checked on one terminal (2026-12-22 to 25). Making the image on Windows with `NpayConnect.exe` was also checked (2026-12-24). These have not been checked yet.
 
 - Over-the-air updates from GitHub releases (only from another server)
-- The whole install using this release, `NpayConnect.exe`, and Linux
+- The whole install using this release, and Linux
 - Returning to stock
-- Reading real cards with the card reader, and GPS
+- Reading real cards with the card reader, GPS, and the effect of touch sensitivity
 
 Banking and payment apps may not open, because the bootloader is unlocked.
 

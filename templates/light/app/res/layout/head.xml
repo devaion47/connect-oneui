@@ -1,26 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <merge xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <LinearLayout android:layout_width="match_parent" android:layout_height="64dp" android:gravity="center_vertical">
-        <ImageButton android:id="@+id/back" android:layout_width="48dp" android:layout_height="48dp"
-            android:background="?android:attr/selectableItemBackgroundBorderless" android:contentDescription="@string/back"
-            android:src="@drawable/ic_back" />
-        <TextView style="@style/Label" android:layout_width="0dp" android:layout_weight="1" android:accessibilityHeading="true"
-            android:paddingHorizontal="8dp" android:text="@string/app_name" android:textSize="22sp" />
-    </LinearLayout>
-
-    <LinearLayout android:id="@+id/problem" style="@style/Card" android:accessibilityLiveRegion="assertive" android:visibility="gone">
-        <TextView android:id="@+id/problem_name" style="@style/Label" android:textColor="@color/warning" />
-        <TextView style="@style/Label.Soft" android:layout_marginTop="4dp" android:text="@string/problem_detail"
-            android:textSize="15sp" />
+    <LinearLayout android:id="@+id/problem" style="@style/Card" android:layout_marginBottom="12dp" android:accessibilityLiveRegion="assertive"
+        android:visibility="gone">
+        <LinearLayout style="@style/Box">
+            <TextView android:id="@+id/problem_name" style="@style/Label" android:textColor="@color/warning" />
+            <TextView style="@style/Label.Soft" android:text="@string/problem_detail" />
+        </LinearLayout>
     </LinearLayout>
 
     <!-- The state of the switches is not saved: Android would put it back before the service has told Screen the settings. -->
-    <Switch android:id="@+id/on" style="@style/Label" android:layout_marginBottom="12dp" android:background="@drawable/card"
-        android:contentDescription="@string/app_name" android:minHeight="56dp" android:paddingHorizontal="20dp"
-        android:saveEnabled="false" android:visibility="invisible" />
+    <Switch android:id="@+id/on" style="@style/SwitchBar" android:layout_marginBottom="12dp"
+        android:contentDescription="@string/app_name" android:saveEnabled="false" android:visibility="invisible" />
 
-    <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="12dp"
+    <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content"
         android:background="@drawable/room" android:clipToOutline="true" android:layoutDirection="ltr">
 
         <kr.npay.connect.light.Stage android:id="@+id/stage" android:layout_width="match_parent" android:layout_height="208dp" />

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="page">#010102</color>
+    <color name="card">#17171A</color>
+    <color name="text">#FCFCFF</color>
+    <color name="text_soft">#A3A3A7</color>
+    <color name="heading">#A3A3A7</color>
+    <color name="line">#3A3A3D</color>
+    <color name="bar_on">#3A3A3D</color>
+    <color name="warning">#FF8A7A</color>
+</resources>

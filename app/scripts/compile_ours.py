@@ -21,6 +21,7 @@ from app.i18n import t  # noqa: E402
 from build_rom import BASE, HWTEST_SOURCES, OTA_DEVICE, PREBUILT, PREBUILT_FILES, TEMPLATES, digest, note, require  # noqa: E402
 import ota_image  # noqa: E402
 
+LOOK = TEMPLATES / "look"  # 우리 메뉴들이 함께 쓰는 삼성 설정의 모양
 # 점검 앱과 우리 앱들의 서명 키. 처음 만들 때 만들고 다음부터 같은 키를 쓴다. 키가 바뀌면 이미 설치한 앱이 업데이트되지 않는다.
 HWTEST_ALIAS = "npay-hwtest"
 HWTEST_KEYSTORE = ROOT / "work" / "keys" / "npay-hwtest.p12"
@@ -69,7 +70,7 @@ NDK_FLAGS = ["-std=c++17", "-O2", "-fstack-protector-strong", "-Wall", "-Wextra"
 
 
 def compile_hardware(dest, args, tmp):
-    """카드 리더, IR LED, LED 조명 서비스와 SDK, 진단기."""
+    """카드 리더, IR LED, LED 조명, 두드려 켜기, 화면 색 서비스와 SDK, 진단기."""
     note("reader")
     subprocess.run([ndk_clang(args.ndk), *NDK_FLAGS,
                     TEMPLATES / "reader/service.cpp", TEMPLATES / "reader/reader.cpp", "-o", dest / "npay-reader"], check=True)
@@ -78,6 +79,11 @@ def compile_hardware(dest, args, tmp):
                     "-lcamera2ndk", "-llog", "-o", dest / "npay-ir"], check=True)
     note("light")
     subprocess.run([ndk_clang(args.ndk), *NDK_FLAGS, TEMPLATES / "light/service.cpp", "-o", dest / "npay-light"], check=True)
+    note("tap")
+    subprocess.run([ndk_clang(args.ndk), *NDK_FLAGS, TEMPLATES / "tap/service.cpp", "-llog", "-o", dest / "npay-tap"], check=True)
+    note("display")
+    subprocess.run([ndk_clang(args.ndk), *NDK_FLAGS, TEMPLATES / "display/service.cpp", TEMPLATES / "display/camera.cpp",
+                    "-lbinder_ndk", "-lcamera2ndk", "-lmediandk", "-llog", "-o", dest / "npay-display"], check=True)
     note("sdk")
     sdk = compile_sdk(args.kotlinc, args.android_jar, dest)
     note("diag")
@@ -186,13 +192,15 @@ def javac(args, tmp, name, *sources):
 
 
 def build_app(args, tmp, name, app, shared, out):
-    """app 폴더(AndroidManifest.xml, res, java)와 함께 쓰는 소스(shared)로 서명한 APK(out)를 만든다."""
+    """app 폴더(AndroidManifest.xml, res, java)와 함께 쓰는 소스(shared), 메뉴들이 함께 쓰는 모양(LOOK의 res, java)으로 서명한 APK(out)를 만든다."""
     aapt2 = build_tool(args.d8, "aapt2")
-    flat, base, generated, dex_dir = (tmp / f"{name}-{part}" for part in ("res.zip", "base.apk", "r", "dex"))
-    subprocess.run([aapt2, "compile", "--dir", "res", "-o", flat], cwd=app, check=True)  # build_resources와 같은 까닭
+    flat, look, base, generated, dex_dir = (tmp / f"{name}-{part}" for part in ("res.zip", "look.zip", "base.apk", "r", "dex"))
+    for folder, compiled in ((app, flat), (LOOK, look)):
+        subprocess.run([aapt2, "compile", "--dir", "res", "-o", compiled], cwd=folder, check=True)  # build_resources와 같은 까닭
+    shared = [*shared, *sorted((LOOK / "java").rglob("*.java"))]
     subprocess.run([aapt2, "link", "-o", base, "-I", args.android_jar, "--manifest", app / "AndroidManifest.xml",
                     "--min-sdk-version", "35", "--target-sdk-version", "35", "--version-code", "1", "--version-name", "1",
-                    "--java", generated, flat], check=True)
+                    "--java", generated, flat, look], check=True)
     dex_dir.mkdir()
     dex(args, dex_dir, javac(args, tmp, name, *shared, *sorted((app / "java").rglob("*.java")), *generated.rglob("[!.]*.java")))
     put_dexes(base, dex_dir)
@@ -213,6 +221,12 @@ def build_light(dest, args, tmp):
     return build_app(args, tmp, "light", TEMPLATES / "light/app", [], dest / "npay-light.apk")
 
 
+def build_display(dest, args, tmp):
+    """설정의 화면 색 메뉴(dest/npay-display.apk). 색은 compile_hardware가 만드는 npay-display 서비스가 바꾼다."""
+    note("display_app")
+    return build_app(args, tmp, "display", TEMPLATES / "display/app", [], dest / "npay-display.apk")
+
+
 def compile_all(args, out):
     """out에 PREBUILT_FILES와 공개 키, prebuilt.json을 만든다. 서명 키가 없으면 컴파일하기 전에 멈춘다."""
     require(not out.exists(), t("compile_ours.out_exists", path=out))
@@ -224,6 +238,7 @@ def compile_all(args, out):
         compile_hardware(stage, args, tmp)
         build_hwtest(stage, args, tmp)
         build_light(stage, args, tmp)
+        build_display(stage, args, tmp)
         build_resources(args, tmp, "ramplus", TEMPLATES / "oneui/ramplus", stage / "npay-ramplus.apk")
         build_ota(stage, args, tmp)
         (stage / "ota.der").write_bytes(der)

@@ -1,42 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Light" parent="@android:style/Theme.DeviceDefault.DayNight">
-        <item name="android:windowActionBar">false</item>
-        <item name="android:windowNoTitle">true</item>
-        <item name="android:windowBackground">@color/page</item>
-        <item name="android:colorAccent">@color/accent</item>
-        <item name="android:windowLightStatusBar">@bool/light</item>
-        <item name="android:windowLightNavigationBar">@bool/light</item>
-    </style>
-    <style name="Label">
-        <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:textColor">@color/text</item>
-        <item name="android:textSize">17sp</item>
-        <item name="android:lineBreakWordStyle">phrase</item>
-    </style>
-    <style name="Label.Soft">
-        <item name="android:textColor">@color/text_soft</item>
-        <item name="android:textSize">14sp</item>
-    </style>
-    <style name="Card">
-        <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:orientation">vertical</item>
-        <item name="android:background">@drawable/card</item>
-        <item name="android:padding">20dp</item>
-        <item name="android:layout_marginBottom">12dp</item>
-        <item name="android:clipChildren">false</item>
-        <item name="android:clipToPadding">false</item>
-    </style>
-    <!-- The name of a card on the left; its value, or why it cannot be used now, on the right. -->
+    <!-- The name of a card or a bar on the left; its value, or why it cannot be used now, on the right. -->
     <style name="Head">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
     </style>
     <style name="Head.Name" parent="Label">
         <item name="android:layout_width">wrap_content</item>
-        <item name="android:accessibilityHeading">true</item>
     </style>
     <style name="Head.Value" parent="Label.Soft">
         <item name="android:layout_width">0dp</item>
@@ -44,27 +14,16 @@
         <item name="android:layout_marginStart">16dp</item>
         <item name="android:gravity">end</item>
     </style>
-    <!-- The ends of the track are in line with the texts; the thumb goes past them. -->
-    <style name="Bar">
-        <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">48dp</item>
-        <item name="android:layout_marginStart">-16dp</item>
-        <item name="android:layout_marginEnd">-16dp</item>
-        <item name="android:layout_marginBottom">-8dp</item>
-        <item name="android:paddingStart">16dp</item>
-        <item name="android:paddingEnd">16dp</item>
-        <item name="android:splitTrack">false</item>
+    <style name="HeadingName" parent="Heading">
+        <item name="android:layout_width">wrap_content</item>
     </style>
-    <style name="Bar.Plain">
-        <item name="android:progressBackgroundTint">@color/track</item>
-        <item name="android:progressTint">@color/accent</item>
-        <item name="android:thumbTint">@color/accent</item>
-    </style>
-    <!-- Screen paints the colors on the track. -->
-    <style name="Bar.Color">
-        <item name="android:maxHeight">12dp</item>
-        <item name="android:progressDrawable">@drawable/track</item>
-        <item name="android:thumb">@drawable/thumb</item>
+    <style name="HeadingNote" parent="Heading">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:accessibilityHeading">false</item>
+        <item name="android:gravity">end</item>
+        <item name="android:paddingStart">0dp</item>
+        <item name="android:textFontWeight">400</item>
     </style>
 
     <!-- A group of choices: tiles, or round color swatches. Each has 4dp of space around it. -->
@@ -89,8 +48,8 @@
     </style>
     <!-- Whose color is being chosen: the color itself, then the slot. -->
     <style name="Tile.Slot">
-        <item name="android:drawableStart">@drawable/dot</item>
-        <item name="android:drawablePadding">12dp</item>
+        <item name="android:drawableEnd">@drawable/dot</item>
+        <item name="android:button">?android:attr/listChoiceIndicatorSingle</item>
         <item name="android:gravity">center_vertical</item>
         <item name="android:paddingHorizontal">16dp</item>
     </style>
@@ -102,29 +61,6 @@
         <item name="android:background">@drawable/swatch</item>
         <item name="android:button">@drawable/check</item>
         <item name="android:foreground">@drawable/ring</item>
-    </style>
-    <style name="Row" parent="Label">
-        <item name="android:minHeight">48dp</item>
-        <item name="android:paddingStart">12dp</item>
-        <item name="android:buttonTint">@color/radio</item>
-    </style>
-    <style name="Time">
-        <item name="android:layout_width">0dp</item>
-        <item name="android:layout_height">match_parent</item>
-        <item name="android:layout_weight">1</item>
-        <item name="android:layout_margin">4dp</item>
-        <item name="android:background">@drawable/tile</item>
-        <item name="android:lineBreakWordStyle">phrase</item>
-        <item name="android:minHeight">64dp</item>
-        <item name="android:padding">10dp</item>
-        <item name="android:stateListAnimator">@null</item>
-        <item name="android:textAllCaps">false</item>
-        <item name="android:textColor">@color/text</item>
-        <item name="android:textSize">14sp</item>
-    </style>
-    <style name="TimeValue">
-        <item name="android:textColor">@color/accent</item>
-        <item name="android:textSize">17sp</item>
     </style>
 
     <!-- Words in the dim room of the preview. -->

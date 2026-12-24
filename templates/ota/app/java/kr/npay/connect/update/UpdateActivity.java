@@ -15,6 +15,8 @@ import android.view.View;
 import android.view.WindowInsets;
 import android.widget.Switch;
 
+import kr.npay.connect.look.Page;
+
 import java.net.URL;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -51,7 +53,7 @@ public final class UpdateActivity extends Activity implements Screen.Actions {
         back.setOnClickListener(v -> finish());
         boolean isPane = !isInMultiWindowMode() && getWindowManager().getCurrentWindowMetrics().getBounds().width()
                 < getWindowManager().getMaximumWindowMetrics().getBounds().width();
-        back.setVisibility(isPane ? View.GONE : View.VISIBLE);  // 가로 화면의 설정은 목록 옆에 이 화면을 보여 준다
+        if (isPane) ((Page) page).hideBack();  // 가로 화면의 설정은 목록 옆에 이 화면을 보여 준다
         Switch auto = findViewById(R.id.auto);
         auto.setChecked(updater.saved.getBoolean("auto", true));
         auto.setOnCheckedChangeListener((v, on) -> updater.saved.edit().putBoolean("auto", on).apply());

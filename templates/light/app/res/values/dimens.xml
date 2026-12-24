@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <dimen name="column">640dp</dimen>
     <dimen name="gap">4dp</dimen>
     <dimen name="swatch">48dp</dimen>
 </resources>

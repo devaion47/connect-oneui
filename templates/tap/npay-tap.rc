@@ -1,0 +1,10 @@
+# sh starts it, because npay_boot is entered through the shell only. It ends at once on a device with another touch panel.
+service npay-tap /system/bin/sh -c "exec /system/bin/npay-tap"
+    user root
+    group root input
+    seclabel u:r:npay_boot:s0
+    oneshot
+    disabled
+
+on property:sys.boot_completed=1
+    start npay-tap

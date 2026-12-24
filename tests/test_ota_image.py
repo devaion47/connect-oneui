@@ -77,7 +77,7 @@ class CompileTest(unittest.TestCase):
             (self.tmp / name).mkdir()
 
     def test_steps(self):
-        steps, sources, app = [], [], ["aapt2 compile", "aapt2 link", "javac", "d8", "zipalign", "apksigner sign", "apksigner verify"]
+        steps, sources, app = [], [], ["aapt2 compile", "aapt2 compile", "aapt2 link", "javac", "d8", "zipalign", "apksigner sign", "apksigner verify"]
 
         def fake(argv, check=True, **kw):
             tool = Path(str(argv[0])).stem
@@ -98,11 +98,12 @@ class CompileTest(unittest.TestCase):
         args = argparse.Namespace(android_jar="android.jar", d8=str(self.tmp / "bt/d8"), hw_test_keystore=self.tmp / "k.p12")
         with mock.patch.object(compile_ours.subprocess, "run", side_effect=fake), mock.patch.object(compile_ours.shutil, "which", side_effect=lambda name: name), \
                 mock.patch.object(compile_ours, "ensure_keystore", return_value=self.tmp / "k.p12.pass"), contextlib.redirect_stdout(io.StringIO()):
-            apks = [build(self.tmp / "stage", args, self.tmp / "work") for build in (compile_ours.build_ota, compile_ours.build_light)]
-        self.assertEqual(steps, ["javac", "d8", *app, *app])
+            apks = [build(self.tmp / "stage", args, self.tmp / "work") for build in (compile_ours.build_ota, compile_ours.build_light, compile_ours.build_display)]
+        self.assertEqual(steps, ["javac", "d8", *app, *app, *app])
+        self.assertTrue(all("Page.java" in one for one in sources[1:]))  # 세 메뉴가 같은 모양을 쓴다
         self.assertTrue({"Index.java", "Release.java"} <= sources[0] & sources[1])  # 업데이트의 두 프로그램이 함께 쓴다
         self.assertIn("LightActivity.java", sources[2])
-        self.assertEqual(([apk.name for apk in apks], (self.tmp / "stage/npay-ota.jar").read_bytes()), (["npay-update.apk", "npay-light.apk"], b"dex"))
+        self.assertEqual(([apk.name for apk in apks], (self.tmp / "stage/npay-ota.jar").read_bytes()), (["npay-update.apk", "npay-light.apk", "npay-display.apk"], b"dex"))
         for apk in apks:
             with zipfile.ZipFile(apk) as z:
                 self.assertEqual(z.namelist(), ["AndroidManifest.xml", "classes.dex"])
@@ -122,12 +123,15 @@ class CompileTest(unittest.TestCase):
             with contextlib.redirect_stdout(io.StringIO()):
                 compile_ours.build_ota(stage, args, work)
                 compile_ours.build_light(stage, args, work)
+                compile_ours.build_display(stage, args, work)
             made.append({path.name: path.read_bytes() for path in stage.iterdir()})
         self.assertEqual(made[0], made[1])
         with zipfile.ZipFile(io.BytesIO(made[0]["npay-ota.jar"])) as z:
             self.assertIn(b"Lkr/npay/connect/ota/Ota;", z.read("classes.dex"))
         with zipfile.ZipFile(io.BytesIO(made[0]["npay-update.apk"])) as z:
             self.assertIn(b"Lkr/npay/connect/update/UpdateActivity;", z.read("classes.dex"))
+        with zipfile.ZipFile(io.BytesIO(made[0]["npay-display.apk"])) as z:
+            self.assertIn(b"Lkr/npay/connect/display/DisplayActivity;", z.read("classes.dex"))
         with zipfile.ZipFile(io.BytesIO(made[0]["npay-light.apk"])) as z:
             self.assertIn(b"Lkr/npay/connect/light/LightTile;", z.read("classes.dex"))
 

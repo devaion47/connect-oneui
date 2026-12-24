@@ -587,6 +587,7 @@ public class AlertDialog {
     "android/os/Handler.java": "package android.os; public class Handler { public Handler(Looper l) { } public void postDelayed(Runnable r, long ms) { } public void removeCallbacks(Runnable r) { } }",
     "android/os/Looper.java": "package android.os; public class Looper { public static Looper getMainLooper() { return null; } }",
     "android/os/storage/StorageManager.java": "package android.os.storage; public class StorageManager { public static final String ACTION_MANAGE_STORAGE = \"\"; }",
+    "kr/npay/connect/look/Page.java": "package kr.npay.connect.look; public class Page extends android.view.View { public void hideBack() { } }",
     "android/view/View.java": """package android.view;
 public class View {
     public static final int VISIBLE = 0, GONE = 8;

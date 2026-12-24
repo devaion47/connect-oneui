@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">화면 색</string>
+    <string name="summary">색온도, 밤 색</string>
+    <string name="keywords">색온도, 화이트 밸런스, 따뜻한 색, 차가운 색, 노란 화면, 파란 화면, 야간, 편안하게 보기, 주변 빛, 트루톤</string>
+    <string name="back">뒤로</string>
+    <string name="sample">색을 비교해 보는 그림</string>
+    <string name="problem">화면 색을 바꾸지 못했어요</string>
+    <string name="problem_detail">잠시 뒤에 다시 골라 보세요. 계속 안 되면 단말을 다시 시작해 주세요.</string>
+    <string name="warmth">색온도</string>
+    <string name="cold">차갑게</string>
+    <string name="warm">따뜻하게</string>
+    <string name="night">밤에는 다른 색으로</string>
+    <string name="night_detail">정한 시간 동안 화면이 밤의 색온도로 천천히 바뀌어요.</string>
+    <string name="night_from">시작</string>
+    <string name="night_until">끝</string>
+    <string name="night_warmth">밤의 색온도</string>
+    <string name="ambient">주변 빛에 맞추기</string>
+    <string name="ambient_detail">화면이 켜져 있는 동안 5분마다 몇 초씩 카메라로 주변 빛의 색을 봐요. 사진은 저장하지 않아요. 그때 카메라 사용 표시가 잠깐 보일 수 있어요.</string>
+    <string name="room_looking">주변 빛을 보고 있어요</string>
+    <string name="room_warmer">주변 빛에 맞춰 조금 더 따뜻하게 했어요.</string>
+    <string name="room_cooler">주변 빛에 맞춰 조금 더 차갑게 했어요.</string>
+    <string name="room_same">지금 빛에서는 바꿀 것이 없어요.</string>
+    <string name="room_failed">주변 빛의 색을 알 수 없었어요. 너무 어둡거나 다른 앱이 카메라를 쓰고 있을 수 있어요. 5분 뒤에 다시 볼게요.</string>
+    <string name="question">이 색으로 둘까요?</string>
+    <string name="undo">되돌리기</string>
+    <string name="keep">이대로 두기</string>
+    <string name="reset">처음 색으로 되돌리기</string>
+    <plurals name="left">
+        <item quantity="other">%d초 안에 고르지 않으면 이전 색으로 돌아가요.</item>
+    </plurals>
+</resources>

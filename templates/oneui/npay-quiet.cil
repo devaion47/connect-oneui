@@ -87,3 +87,11 @@
 (optional npay_dontaudit_72 (dontaudit init_insmod_sh self (capability (sys_nice))))
 (optional npay_dontaudit_73 (dontaudit mtk_hal_bluetooth efs_file (dir (search))))
 (optional npay_dontaudit_74 (dontaudit priv_app chipname_prop (file (read))))
+; npay-tap reads the touch panel, wakes its chip through a file in /proc that has no label of its own, and asks system_server
+; for the setting and for the wake key.
+(optional npay_allow_75 (allow npay_boot input_device (dir (search))))
+(optional npay_allow_76 (allow npay_boot input_device (chr_file (getattr open read ioctl))))
+(optional npay_allow_77 (allow npay_boot proc (file (getattr open read write))))
+(optional npay_allow_78 (allow npay_boot system_server (binder (call transfer))))
+(optional npay_allow_79 (allow npay_boot system_data_file (dir (getattr open read search watch))))
+(optional npay_dontaudit_80 (dontaudit init npay_display (process (noatsecure))))

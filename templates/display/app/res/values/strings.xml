@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Screen color</string>
+    <string name="summary">Color temperature, night color</string>
+    <string name="keywords">color temperature, white balance, warm, cool, yellow, blue, tint, night, eye comfort, adaptive, ambient light</string>
+    <string name="back">Back</string>
+    <string name="sample">A picture to compare colors by</string>
+    <string name="problem">Couldn\'t change the screen color</string>
+    <string name="problem_detail">Choose again in a moment. If it still doesn\'t work, restart the device.</string>
+    <string name="warmth">Color temperature</string>
+    <string name="cold">Cooler</string>
+    <string name="warm">Warmer</string>
+    <string name="night">Another color at night</string>
+    <string name="night_detail">During the hours you set, the screen slowly changes to the night color temperature.</string>
+    <string name="night_from">Starts</string>
+    <string name="night_until">Ends</string>
+    <string name="night_warmth">Color temperature at night</string>
+    <string name="ambient">Match the light in the room</string>
+    <string name="ambient_detail">Every 5 minutes while the screen is on, the camera looks at the color of the light for a few seconds. No pictures are saved. The camera indicator may show for a moment.</string>
+    <string name="room_looking">Looking at the light in the room</string>
+    <string name="room_warmer">The screen is a little warmer to match the room.</string>
+    <string name="room_cooler">The screen is a little cooler to match the room.</string>
+    <string name="room_same">The light in the room needs no change.</string>
+    <string name="room_failed">Couldn\'t tell the color of the light. The room may be too dark, or another app may be using the camera. Tries again in 5 minutes.</string>
+    <string name="question">Keep this color?</string>
+    <string name="undo">Go back</string>
+    <string name="keep">Keep</string>
+    <string name="reset">Use the original colors</string>
+    <plurals name="left">
+        <item quantity="one">The previous color comes back in %d second unless you keep this one.</item>
+        <item quantity="other">The previous color comes back in %d seconds unless you keep this one.</item>
+    </plurals>
+</resources>

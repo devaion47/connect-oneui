@@ -38,7 +38,7 @@ CUTS = int(os.environ.get("NPAY_OTA_CUTS", "2"))
 TOOLS = {
     "blockdev": '[ "$1" = --getsize64 ] && wc -c < "$2"; exit 0',
     "dmctl": """case "$1" in
-        table) echo "Targets in the device-mapper table for system_a:"; echo "0-10240: linear, 179:40 2048"; echo "10240-30720: linear, 179:40 9000000" ;;
+        table) echo "Targets in the device-mapper table for $2:"; [ "$2" = system_gsi ] && { cat "$NPAY_OTA_ROOT/gsi_table" 2>/dev/null; exit; }; echo "0-10240: linear, 179:40 2048"; echo "10240-30720: linear, 179:40 90000" ;;
         create) echo "$*" > "$NPAY_OTA_ROOT/dmctl.log" ;;
         getpath) echo "$NPAY_OTA_ROOT/dev/block/mapper/system_a" ;;
         esac""",
@@ -53,13 +53,24 @@ TOOLS = {
     "timeout": 'shift; exec "$@"',
 }
 GSI_TOOL = '''
-import os, sys, time
+import hashlib, os, struct, sys, time
 root = os.environ["NPAY_OTA_ROOT"]; dsu = root + "/metadata/gsi/dsu"; image = root + "/data/gsi/dsu/dsu/system_gsi.img"
 def put(name, text):
     with open(f"{dsu}/{name}", "w") as f: f.write(text)
 def remove():
     for path in [image, *(f"{dsu}/{n}" for n in ("dsu/lp_metadata", "install_status", "one_shot_boot", "dsu/install_dir", "dsu/complete"))]:
         if os.path.exists(path): os.unlink(path)
+def table(size):
+    """gsid가 쓰는 표. /data의 파일은 여러 구간으로 나뉘어 있고, 이미지 파일에서의 자리는 DATA_STARTS가 정한 순서 그대로다."""
+    sectors = size // 512; cut = min(sectors, 3000)
+    runs = [(n, start) for n, start in ((cut, 5000000), (sectors - cut, 700000)) if n]
+    body = struct.pack("<36s4I", b"system_gsi", 1, 0, len(runs), 0) + b"".join(struct.pack("<QIQI", n, 0, start, 0) for n, start in runs)
+    body += struct.pack("<36sIQ", b"default", 0, 0) + struct.pack("<QIIQ36sI", 2048, 4096, 0, 1 << 34, b"userdata", 0)
+    ends = [0, 52, 52 + 24 * len(runs), 100 + 24 * len(runs)]
+    tail = struct.pack("<12I", *(x for at, n, w in zip(ends, (1, len(runs), 1, 1), (52, 24, 48, 64)) for x in (at, n, w)))
+    head = lambda total: struct.pack("<IHHI32sI32s", 0x414c5030, 10, 0, 128, total, len(body), hashlib.sha256(body).digest()) + tail
+    geometry = struct.pack("<II32sIII", 0x616c4467, 52, bytes(32), 262144, 1, 4096)
+    return geometry.ljust(4096, bytes(1)) + head(hashlib.sha256(head(bytes(32))).digest()) + body
 running = os.path.exists(dsu + "/booted")
 if sys.argv[1] == "wipe":
     if running: put("install_status", ""); time.sleep(.01); put("install_status", "wipe")
@@ -68,7 +79,8 @@ elif sys.argv[1] == "create-partition":
     if running: sys.exit("Could not install DSU within an active DSU.")
     left = int(sys.argv[sys.argv.index("--size") + 1])
     os.makedirs(os.path.dirname(image), exist_ok=True); os.makedirs(dsu + "/dsu", exist_ok=True)
-    remove(); put("dsu/install_dir", "/data/gsi/dsu/dsu/"); put("dsu/lp_metadata", "x")
+    remove(); put("dsu/install_dir", "/data/gsi/dsu/dsu/"); time.sleep(.05)
+    with open(dsu + "/dsu/lp_metadata", "wb") as f: f.write(table(left))
     with open(image, "wb") as f:
         while left:
             data = sys.stdin.buffer.read(min(left, 1 << 20))
@@ -78,6 +90,29 @@ elif sys.argv[1] == "create-partition":
     for name, text in (("install_status", "disabled"), ("one_shot_boot", "1"), ("install_status", "0"), ("active", "dsu")):
         put(name, text); time.sleep(.005)
 '''
+
+
+def read_table(data):
+    """순정 첫 단계 init이 하듯 표를 검사하고 (구간의 섹터 수, 장치 이름, 시작 섹터)를 차례로 돌려준다. 틀린 표면 AssertionError다."""
+    magic, size, _, limit = struct.unpack_from("<II32sI", data)
+    assert (magic, size) == (0x616c4467, 52)
+    magic, major, minor, header_size, header_sum, tables_size, tables_sum = struct.unpack_from("<IHHI32sI32s", data, 4096)
+    assert magic == 0x414c5030 and major == 10 and minor <= 2 and header_size == (256 if minor == 2 else 128) and tables_size <= limit
+    header, body = bytearray(data[4096:4096 + header_size]), data[4096 + header_size:]
+    header[12:44] = bytes(32)
+    assert hashlib.sha256(header).digest() == header_sum and len(body) == tables_size and hashlib.sha256(body).digest() == tables_sum
+    rows = []
+    for i, shape in enumerate(("<36s4I", "<QIQI", "<36sIQ", "<QIIQ36sI")):
+        at, count, width = struct.unpack_from("<3I", header, 80 + 12 * i)
+        assert width == struct.calcsize(shape) and at + count * width <= tables_size
+        rows.append([struct.unpack_from(shape, body, at + n * width) for n in range(count)])
+    (part,), runs, groups, devices = rows
+    names = [d[4].rstrip(b"\0").decode() for d in devices]
+    assert part[0].rstrip(b"\0") == b"system_gsi" and part[2:5] == (0, len(runs), 0) and len(groups) == 1
+    for count, kind, start, source in runs:
+        assert count and kind == 0 and source < len(devices) and (start + count) * 512 <= devices[source][3]
+    assert not any(names[r[3]] == names[0] and r[2] < devices[0][0] for r in runs)
+    return [(count, names[source], start) for count, _, start, source in runs]
 
 
 def jdk(tool):
@@ -104,14 +139,16 @@ class Device:
     """단말 하나. A가 설치돼 있고, 앱이 B의 꾸러미(작은 것이나 전체)를 받아 두었다."""
 
     def __init__(self, world, root, pack="delta"):
-        self.world, self.root, self.spare = world, root, 1
-        for folder in ("metadata/gsi/dsu", "metadata/npay-ota", "data/system", "dev/block/mapper", "sys/dev/block/179:40",
+        self.world, self.root, self.spare, self.tools, self.shows_table = world, root, 1, world.tools, True
+        for folder in ("metadata/gsi/dsu", "metadata/npay-ota", "data/system", "dev/block/mapper", "dev/block/by-name", "sys/dev/block/179:40",
                        "system/etc/npay-ota/keys", "proc/sys/vm", "props", BOX):
             (root / folder).mkdir(parents=True)
         (root / f"system/etc/npay-ota/keys/{world.key_id}.der").write_bytes(world.der)
         self.system = root / "dev/block/mapper/system_a"
         self.system.write_bytes(world.images["A"] + bytes(PARTITION - SIZE))
         (root / "sys/dev/block/179:40/uevent").write_text("MAJOR=179\nPARTN=40\nPARTNAME=super\n")
+        with open(root / "dev/block/by-name/super", "wb") as f:
+            f.truncate(64 * MIB)
         self.apps = root / "data/system/packages.list"
         self.apps.write_text("android 1000 0\nkr.npay.connect.update 10100 0\n")
         self.box = root / BOX
@@ -155,15 +192,38 @@ class Device:
             found = hashlib.sha256(f.read(blocks * 4096)).hexdigest()
         return next((name for name, value in self.world.sums.items() if value == found), "MIXED")
 
+    def assemble(self, img, to):
+        """표가 적은 대로 /data의 이미지와 super의 system_a를 이어 붙인다. 순정 init처럼 못 읽는 표면 False다. 쓴 바이트 수를 written에 둔다."""
+        try:
+            runs = read_table((self.root / "metadata/gsi/dsu/dsu/lp_metadata").read_bytes())
+        except (AssertionError, struct.error, ValueError):
+            return False
+        at, rows = 0, []
+        for count, device, start in runs:
+            rows.append(f"{at}-{at + count}: linear, {'179:40' if device == 'super' else '254:5'} {start}\n")
+            at += count
+        if self.shows_table:
+            (self.root / "gsi_table").write_text("".join(rows))
+        data, base, out = img.read_bytes(), self.system.read_bytes(), []
+        cut = min(len(data) // 512, 3000)
+        places = {"userdata": ((0, cut, 5000000), (cut, len(data) // 512, 700000)), "super": ((0, 10240, 2048), (10240, 30720, 90000))}
+        for count, device, start in runs:
+            first, last, at = next(p for p in places[device] if p[2] <= start and start + count <= p[2] + p[1] - p[0])
+            out.append((data if device == "userdata" else base)[(first + start - at) * 512:(first + start - at + count) * 512])
+        self.devices, self.written = {device for _, device, _ in runs}, len(data)
+        to.write_bytes(b"".join(out))
+        return True
+
     def worker(self, *args, cut=None):
         """npay-ota.jar를 돌리고 종료 코드를 돌려준다. cut이 True를 돌려주는 순간 전원이 끊긴다."""
-        env = os.environ | {"NPAY_OTA_ROOT": str(self.root), "PATH": f"{self.world.tools}:/usr/bin:/bin"}
+        env = os.environ | {"NPAY_OTA_ROOT": str(self.root), "PATH": f"{self.tools}:/usr/bin:/bin"}
         process = subprocess.Popen([self.world.java, "-XX:TieredStopAtLevel=1", f"-Dnpay.spare={self.spare}", "-Dnpay.healthy=1", "-Dnpay.step=1",
                                     "-cp", self.world.classes, "kr.npay.connect.ota.Ota", *args],
                                    env=env, start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
         while cut and process.poll() is None:
             if cut():
-                os.killpg(process.pid, signal.SIGKILL)
+                with contextlib.suppress(ProcessLookupError, PermissionError):  # 그사이 스스로 끝났다. macOS는 PermissionError를 낸다
+                    os.killpg(process.pid, signal.SIGKILL)
                 break
             time.sleep(.0005)
         self.error = process.communicate(timeout=60)[1]
@@ -184,12 +244,12 @@ class Device:
             from_image = (dsu / "active").exists() and (dsu / "dsu/lp_metadata").exists()
         img, mapped = self.root / "data/gsi/dsu/dsu/system_gsi.img", self.root / "dev/block/mapper/system_gsi"
         mapped.unlink(missing_ok=True)
+        from_image = from_image and self.assemble(img, mapped)
         if from_image:
             (dsu / "booted").touch()
-            mapped.symlink_to(img)
             (self.root / "props").mkdir()
             (self.root / "props/ro.npay.image_running").write_text("1")  # init이 정한다. 이름은 oneui.py가 바꾼 것이다
-        runs = self.holds(img if from_image else self.system)
+        runs = self.holds(mapped if from_image else self.system)
         if runs == "MIXED":
             return runs, from_image
         self.release(runs)
@@ -259,15 +319,45 @@ class WorkerTest(unittest.TestCase):
         self.assertEqual((d.install(), d.status(), d.state()), (0, "0", "restart"))
         self.assertEqual(d.holds(d.system), "A")  # 다시 켜기 전에는 지금 system을 건드리지 않는다
         self.assertEqual(d.power_on(), ("B", True))
+        self.assertEqual((d.devices, d.written), ({"userdata", "super"}, 10 * MIB))  # 13 MiB 가운데 바뀐 조각만 쓴다
         self.assertEqual((d.status(), d.note(), d.state(), d.last()), ("wipe", None, "idle", ["ok", "202612220900", "202612231030"]))
         self.assertEqual(d.holds(d.system), "B")
         self.assertEqual(d.read("dmctl.log").split(), "create npay_system_a linear 0 10240 /dev/block/by-name/super 2048 "
-                                                      "linear 10240 20480 /dev/block/by-name/super 9000000".split())
+                                                      "linear 10240 20480 /dev/block/by-name/super 90000".split())
         self.assertEqual((d.install(), d.state()), (1, "failed restart_first"))
         self.assertEqual(d.power_on(), ("B", False))
         self.assertTrue(d.settled())
         self.assertFalse((d.root / "data/gsi/dsu/dsu/system_gsi.img").exists())
         self.assertEqual((d.install(), d.state()), (1, "failed not_newer"))
+
+    def test_remembered_hash_saves_a_reading_and_a_wrong_one_does_no_harm(self):
+        for known in "AB":
+            with self.subTest(known):
+                d = self.device()
+                (d.root / "metadata/npay-ota/system").write_text(self.world.sums[known])
+                self.assertEqual((d.install(), d.power_on(), d.written, d.holds(d.system)), (0, ("B", True), 10 * MIB, "B"))
+                self.assertEqual(d.read("metadata/npay-ota/system"), self.world.sums["B"])
+        d = self.device()
+        (d.root / "metadata/npay-ota/system").write_text(self.world.sums["A"])
+        with open(d.system, "r+b") as f:  # 기억한 뒤에 바뀐 system. 새 버전에서도 그대로인 자리다
+            f.seek(MIB + 4096)
+            f.write(b"changed by hand")
+        self.assertEqual((d.install(), d.state(), d.status()), (1, "failed fetch_full", None))
+
+    def test_everything_is_moved_when_the_running_table_is_unknown(self):
+        d = self.device()
+        d.shows_table = False
+        self.assertEqual((d.install(), d.power_on(), d.holds(d.system), d.last()[0]), (0, ("B", True), "B", "ok"))
+
+    def test_many_changes_are_made_twice_instead_of_held(self):
+        d = self.device()
+        classes = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        source = classes / "Ota.java"
+        source.write_text((OTA / "java/kr/npay/connect/ota/Ota.java").read_text(encoding="utf-8").replace("HELD = 64;", "HELD = 3;"), encoding="utf-8")
+        subprocess.run([jdk("javac"), "--release", "11", "-nowarn", "-Xlint:-options", "-encoding", "UTF-8", "-cp", self.world.classes, "-d", classes, source], check=True)
+        held, self.world.classes = self.world.classes, f"{classes}{os.pathsep}{self.world.classes}"
+        self.addCleanup(setattr, self.world, "classes", held)
+        self.assertEqual((d.install(), d.power_on(), d.written, d.holds(d.system)), (0, ("B", True), 10 * MIB, "B"))
 
     def test_whole_package_repairs_a_system_that_was_changed(self):
         d = self.device()
@@ -278,6 +368,31 @@ class WorkerTest(unittest.TestCase):
         d.fetch("full")
         self.assertEqual(d.install(), 0)
         self.assertEqual((d.power_on(), d.holds(d.system)), (("B", True), "B"))
+        self.assertEqual((d.devices, d.written), ({"userdata"}, NEW_SIZE))
+
+    def test_whole_image_after_a_mixed_one_did_not_start(self):
+        """섞은 표로 켜지지 않으면 옛 system으로 돌아오고, 다음에는 전체를 쓴다. 받아들여지면 그다음부터 다시 섞는다."""
+        d = self.device()
+        d.install()
+        table = d.root / "metadata/gsi/dsu/dsu/lp_metadata"
+        table.write_bytes(table.read_bytes()[:-1])  # init이 읽지 못하는 표
+        self.assertEqual(d.power_on(), ("A", False))
+        self.assertEqual((d.settled(), d.last()[0], table.exists(), d.read("metadata/npay-ota/mixed")), (True, "returned", False, ""))
+        self.assertEqual((d.install(), d.power_on()), (0, ("B", True)))
+        self.assertEqual((d.devices, d.written, d.holds(d.system)), ({"userdata"}, NEW_SIZE, "B"))
+        self.assertIsNone(d.read("metadata/npay-ota/mixed"))
+
+    def test_whole_image_when_the_table_is_not_the_expected_one(self):
+        d = self.device()
+        tools = Path(self.enterContext(tempfile.TemporaryDirectory())) / "tools"
+        shutil.copytree(self.world.tools, tools)
+        text = (tools / "gsi_tool").read_text()
+        self.assertIn('b"system_gsi"', text)
+        (tools / "gsi_tool").write_text(text.replace('b"system_gsi"', 'b"other_gsi" if left < 13 << 20 else b"system_gsi"'))
+        d.tools = tools
+        self.assertEqual((d.install(), d.state()), (0, "restart"))
+        self.assertIn("unexpected lp_metadata", d.error)
+        self.assertEqual((d.power_on(), d.devices, d.holds(d.system)), (("B", True), {"userdata"}, "B"))
 
     def test_a_build_that_does_not_run_gives_way_to_the_old_one(self):
         hangs, no_app = self.device(), self.device()
@@ -399,7 +514,7 @@ class WorkerTest(unittest.TestCase):
         moment = random.Random(CUTS)
         cases = [(phase, longest * moment.random(), moment.random() * i % 2) for i in range(CUTS)
                  for phase, longest in (("staging", .4), ("trial", .6), ("copying", .15))]
-        devices = {case: self.device() for case in cases}
+        devices = {case: self.device("full" if i // 3 % 4 == 3 else "delta") for i, case in enumerate(cases)}
         with ThreadPoolExecutor(4) as pool:
             for (good, seen), case in zip(pool.map(run, cases), cases):
                 with self.subTest(case=case, seen=seen):

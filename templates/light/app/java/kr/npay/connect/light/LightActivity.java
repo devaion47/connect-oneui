@@ -14,7 +14,7 @@ public final class LightActivity extends Activity implements Worker.Listener {
     @Override protected void onCreate(Bundle saved) {
         super.onCreate(saved);
         setContentView(R.layout.light);
-        View page = findViewById(R.id.page), choices = findViewById(R.id.choices), back = findViewById(R.id.back);
+        View page = findViewById(R.id.page), choices = findViewById(R.id.choices);
         screen = new Screen(page, worker::put);
         page.setOnApplyWindowInsetsListener((view, insets) -> {
             Insets i = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
@@ -22,10 +22,6 @@ public final class LightActivity extends Activity implements Worker.Listener {
             choices.setPadding(0, 0, 0, i.bottom);
             return WindowInsets.CONSUMED;
         });
-        back.setOnClickListener(v -> finish());
-        boolean isPane = !isInMultiWindowMode() && getWindowManager().getCurrentWindowMetrics().getBounds().width()
-                < getWindowManager().getMaximumWindowMetrics().getBounds().width();
-        back.setVisibility(isPane ? View.GONE : View.VISIBLE);  // 가로 화면의 설정은 목록 옆에 이 화면을 보여 준다
     }
 
     @Override protected void onStart() {

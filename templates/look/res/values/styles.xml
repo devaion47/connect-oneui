@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The look of the Settings app of One UI: cards with rows on a gray page, and small headings between them. -->
+<resources>
+    <style name="Look" parent="@android:style/Theme.DeviceDefault.DayNight">
+        <item name="android:windowActionBar">false</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowBackground">@color/page</item>
+        <item name="android:colorBackground">@color/page</item>
+        <item name="android:windowLightStatusBar">@bool/light</item>
+        <item name="android:windowLightNavigationBar">@bool/light</item>
+    </style>
+    <!-- The title that comes down when the page is pulled. Page sets its height. -->
+    <style name="Title.Big" parent="Label">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">0dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:importantForAccessibility">no</item>
+        <item name="android:maxLines">2</item>
+        <item name="android:paddingHorizontal">24dp</item>
+        <item name="android:textColor">@color/text</item>
+        <item name="android:textSize">34sp</item>
+        <item name="android:alpha">0</item>
+    </style>
+    <style name="Title.Bar" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">64dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:paddingTop">4dp</item>
+    </style>
+    <style name="Title.Back" parent="">
+        <item name="android:layout_width">48dp</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:layout_marginStart">6dp</item>
+        <item name="android:background">?android:attr/selectableItemBackgroundBorderless</item>
+        <item name="android:src">@drawable/ic_back</item>
+        <item name="android:tag">back</item>
+    </style>
+    <style name="Title.Name" parent="Label">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:accessibilityHeading">true</item>
+        <item name="android:paddingStart">6dp</item>
+        <item name="android:tag">title</item>
+        <item name="android:textFontWeight">600</item>
+        <item name="android:textSize">20sp</item>
+    </style>
+    <!-- Without the arrow, in line with the texts of the cards. -->
+    <style name="Title.Name.Alone">
+        <item name="android:paddingStart">28dp</item>
+    </style>
+    <style name="Label">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/text</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:lineBreakWordStyle">phrase</item>
+    </style>
+    <style name="Label.Soft">
+        <item name="android:textColor">@color/text_soft</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+    <!-- The texts of the cards are 28dp from the edge: 10 here and 18 in the rows. -->
+    <style name="Column">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_gravity">center_horizontal</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:paddingHorizontal">10dp</item>
+    </style>
+    <!-- Above a card. -->
+    <style name="Heading">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:accessibilityHeading">true</item>
+        <item name="android:gravity">bottom</item>
+        <item name="android:paddingHorizontal">18dp</item>
+        <item name="android:paddingTop">16dp</item>
+        <item name="android:paddingBottom">8dp</item>
+        <item name="android:textColor">@color/heading</item>
+        <item name="android:textFontWeight">600</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:lineBreakWordStyle">phrase</item>
+    </style>
+    <style name="Card">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:background">@drawable/card</item>
+        <item name="android:clipToOutline">true</item>
+        <item name="android:divider">@drawable/line</item>
+        <item name="android:showDividers">middle</item>
+    </style>
+    <!-- A card without a heading. -->
+    <style name="Card.Gap">
+        <item name="android:layout_marginTop">20dp</item>
+    </style>
+    <!-- One line of a card. The box is for more than a text. -->
+    <style name="Row" parent="Label">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:paddingHorizontal">18dp</item>
+        <item name="android:paddingVertical">12dp</item>
+    </style>
+    <style name="Row.Tap">
+        <item name="android:background">?android:attr/selectableItemBackground</item>
+        <item name="android:gravity">center_vertical|start</item>
+        <item name="android:stateListAnimator">@null</item>
+        <item name="android:textAllCaps">false</item>
+    </style>
+    <style name="Row.Switch">
+        <item name="android:background">?android:attr/selectableItemBackground</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:saveEnabled">false</item>
+        <!-- The switch style of the device sets the end to 0, and that wins over paddingHorizontal. -->
+        <item name="android:paddingStart">18dp</item>
+        <item name="android:paddingEnd">18dp</item>
+        <item name="android:switchPadding">16dp</item>
+    </style>
+    <!-- The button is drawn at the edge of the view, before the padding, so the view itself moves in. -->
+    <style name="Row.Radio">
+        <item name="android:layout_marginStart">12dp</item>
+        <item name="android:paddingStart">10dp</item>
+        <item name="android:saveEnabled">false</item>
+    </style>
+    <style name="Box">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:paddingHorizontal">18dp</item>
+        <item name="android:paddingVertical">12dp</item>
+        <item name="android:clipChildren">false</item>
+        <item name="android:clipToPadding">false</item>
+    </style>
+    <!-- Below the name in the same text. -->
+    <style name="Detail">
+        <item name="android:textColor">@color/text_soft</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+    <style name="Detail.Value">
+        <item name="android:textColor">?android:attr/colorPrimary</item>
+    </style>
+    <!-- The main switch at the top. -->
+    <style name="SwitchBar" parent="Label">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">@drawable/switch_bar</item>
+        <item name="android:minHeight">52dp</item>
+        <item name="android:paddingStart">18dp</item>
+        <item name="android:paddingEnd">22dp</item>
+        <item name="android:saveEnabled">false</item>
+        <item name="android:textFontWeight">600</item>
+        <item name="android:textSize">18sp</item>
+    </style>
+    <!-- The ends of the track are in line with the texts; the thumb goes past them. The device draws it. -->
+    <style name="Bar">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">40dp</item>
+        <item name="android:layout_marginStart">-16dp</item>
+        <item name="android:layout_marginEnd">-16dp</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:saveEnabled">false</item>
+        <item name="android:splitTrack">false</item>
+    </style>
+    <!-- A track that shows colors, with a white ring for the thumb. -->
+    <style name="Bar.Color">
+        <item name="android:maxHeight">14dp</item>
+    </style>
+</resources>

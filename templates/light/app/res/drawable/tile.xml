@@ -1,20 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- One UI marks the choice with the radio button, not with a frame. -->
 <ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="?android:attr/colorControlHighlight">
-    <item>
-        <selector>
-            <item android:state_checked="true">
-                <shape>
-                    <solid android:color="@color/tile_chosen" />
-                    <stroke android:width="2dp" android:color="@color/accent" />
-                    <corners android:radius="16dp" />
-                </shape>
-            </item>
-            <item>
-                <shape>
-                    <solid android:color="@color/tile" />
-                    <corners android:radius="16dp" />
-                </shape>
-            </item>
-        </selector>
+    <item android:id="@android:id/mask">
+        <shape>
+            <solid android:color="#FFFFFF" />
+            <corners android:radius="16dp" />
+        </shape>
     </item>
 </ripple>

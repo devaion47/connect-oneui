@@ -1,0 +1,66 @@
+; npay-display sets the colors that Settings > Display > Screen color asks for.
+(type npay_display)
+(roletype object_r npay_display)
+(roletype r npay_display)
+(typeattributeset domain (npay_display))
+(typeattributeset coredomain (npay_display))
+(type npay_display_exec)
+(roletype object_r npay_display_exec)
+(typeattributeset exec_type (npay_display_exec))
+(typeattributeset system_file_type (npay_display_exec))
+(type npay_display_data)
+(roletype object_r npay_display_data)
+(typeattributeset data_file_type (npay_display_data))
+(typeattributeset core_data_file_type (npay_display_data))
+(type npay_display_socket)
+(roletype object_r npay_display_socket)
+(typeattributeset coredomain_socket (npay_display_socket))
+(typeattributeset file_type (npay_display_exec npay_display_data npay_display_socket))
+
+(allow init npay_display_exec (file (getattr open read execute map)))
+(allow init npay_display (process (transition siginh rlimitinh)))
+(typetransition init npay_display_exec process npay_display)
+(allow npay_display npay_display_exec (file (getattr open read execute entrypoint map)))
+(allow npay_display npay_display_data (dir (search write add_name remove_name)))
+(allow npay_display npay_display_data (file (create open read write rename unlink)))
+
+; The picture quality service of the vendor. The attribute comes from the vendor policy; without it the menu says that the
+; colors cannot be changed, and the device still starts.
+(allow npay_display servicemanager (binder (call transfer)))
+(allow servicemanager npay_display (binder (call transfer)))
+(allow servicemanager npay_display (dir (search)))
+(allow servicemanager npay_display (file (open read)))
+(allow servicemanager npay_display (process (getattr)))
+(optional npay_display_pq (typeattributeset hal_mtk_pq_client (npay_display)))
+
+; The color camera, for the menu's "Match the light in the room". Everything for the camera service is as in npay-ir. The
+; pictures come in buffers that this process allocates and reads, which is what the two attributes are for (virtual_camera
+; of the platform has them, too).
+(allow npay_display cameraserver_service (service_manager (find)))
+(allow npay_display virtual_device_native_service (service_manager (find)))
+(allow npay_display cameraserver (binder (call transfer)))
+(allow cameraserver npay_display (binder (call transfer)))
+(allow npay_display cameraserver (fd (use)))
+(allow cameraserver npay_display (fd (use)))
+(allow cameraserver npay_display (process (getattr)))
+(allow npay_display system_server (binder (call transfer)))
+(allow system_server npay_display (binder (call transfer)))
+(allow npay_display system_server (fd (use)))
+(allow hal_camera npay_display (fd (use)))
+(allow npay_display hal_camera (fd (use)))
+(typeattributeset halclientdomain (npay_display))
+(typeattributeset hal_graphics_allocator_client (npay_display))
+(typeattributeset gpu_sphal_domain (npay_display))
+(allow npay_display hal_graphics_allocator (memfd_file (read write getattr map)))
+(allow hal_graphics_allocator npay_display (memfd_file (read write getattr map)))
+(allow npay_display dmabuf_system_heap_device (chr_file (ioctl read getattr lock map open watch watch_reads)))
+
+; Only the app of the menu and shell. A privileged app built for Android 16 or older runs as priv_app_36, not as priv_app, and
+; priv_app_all is both. Apps have MLS categories (s0:c...) and the service has none: the platform's mlsconstrain asks for a
+; trusted object at the socket file and a trusted subject at the connection.
+(allow priv_app_all npay_display_socket (sock_file (write)))
+(allow priv_app_all npay_display (unix_stream_socket (connectto)))
+(allow shell npay_display_socket (sock_file (write)))
+(allow shell npay_display (unix_stream_socket (connectto)))
+(typeattributeset mlstrustedsubject (npay_display))
+(typeattributeset mlstrustedobject (npay_display_socket))

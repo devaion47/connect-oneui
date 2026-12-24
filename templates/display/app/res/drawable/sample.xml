@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A picture to judge the colors by: a sky, leaves, skin, fruit, and a white that shows the color temperature. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="640dp"
+    android:height="224dp" android:viewportWidth="640" android:viewportHeight="224">
+    <path android:fillColor="#4A9BE3" android:pathData="M0,0H640V224H0Z" />
+    <path android:fillColor="#82BDEE" android:pathData="M0,62C140,46 280,78 420,62S580,54 640,66V224H0Z" />
+    <path android:fillColor="#BFE0F7" android:pathData="M0,108C160,92 300,120 440,104S590,100 640,110V224H0Z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M72,82a22,22 0,0 1,30 -21a30,30 0,0 1,56 6a20,20 0,0 1,18 34H88a19,19 0,0 1,-16 -19Z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M470,58a16,16 0,0 1,22 -15a22,22 0,0 1,42 5a15,15 0,0 1,12 25H482a14,14 0,0 1,-12 -15Z" />
+    <path android:fillColor="#7FB069" android:pathData="M0,150C110,96 210,104 330,146S540,176 640,118V224H0Z" />
+    <path android:fillColor="#3F8A3C" android:pathData="M0,190C130,146 250,160 370,184S560,196 640,164V224H0Z" />
+    <path android:fillColor="#6B4A32" android:pathData="M283,122h12v64h-12Z" />
+    <path android:fillColor="#2F7035" android:pathData="M289,52a40,40 0,0 1,38 52a32,32 0,0 1,-38 36a32,32 0,0 1,-38 -36a40,40 0,0 1,38 -52Z" />
+    <path android:fillColor="#D8342B" android:pathData="M268,92a8,8 0,1 1,0.1 0ZM303,82a8,8 0,1 1,0.1 0ZM290,122a8,8 0,1 1,0.1 0Z" />
+    <path android:fillColor="#E9B08C" android:pathData="M421,104a20,20 0,1 1,0.1 0Z" />
+    <path android:fillColor="#3A2A22" android:pathData="M400,82a21,21 0,0 1,42 0c-10,-2 -18,-7 -22,-12c-4,6 -11,10 -20,12Z" />
+    <path android:fillColor="#F2B632" android:pathData="M396,196V130a25,25 0,0 1,50 0V196Z" />
+    <path android:fillColor="#C9378C" android:pathData="M520,176a9,9 0,1 1,0.1 0ZM548,186a9,9 0,1 1,0.1 0ZM576,170a9,9 0,1 1,0.1 0Z" />
+    <path android:fillColor="#7A4FC0" android:pathData="M94,192a9,9 0,1 1,0.1 0ZM124,182a9,9 0,1 1,0.1 0ZM154,190a9,9 0,1 1,0.1 0Z" />
+</vector>

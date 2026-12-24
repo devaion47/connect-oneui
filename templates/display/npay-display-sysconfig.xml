@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Samsung's package manager skips system apps that are not in an allowed-system-preload list. -->
+<config>
+    <allowed-system-preload package="kr.npay.connect.display" />
+    <initial-package-state package="kr.npay.connect.display" stopped="false" />
+</config>

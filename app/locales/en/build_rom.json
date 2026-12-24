@@ -28,6 +28,8 @@
   "build_rom.stage.check": "Checking the image's file system.",
   "build_rom.stage.copy": "Copying the base image ({size} GiB) to the output folder.",
   "build_rom.stage.diag": "Building the npay-diag tool (Kotlin, d8).",
+  "build_rom.stage.display": "Compiling the screen color service (NDK).",
+  "build_rom.stage.display_app": "Compiling and signing the screen color menu (Java, d8).",
   "build_rom.stage.hash_base": "Checking the base image's SHA-256.",
   "build_rom.stage.hash_result": "Computing the built image's SHA-256.",
   "build_rom.stage.hwtest": "Compiling the hardware test app (Kotlin, d8).",
@@ -40,6 +42,7 @@
   "build_rom.stage.ramplus": "Building and signing the texts of the RAM Plus menu.",
   "build_rom.stage.reader": "Compiling the card reader service (NDK).",
   "build_rom.stage.sdk": "Compiling the hardware SDK (Kotlin).",
+  "build_rom.stage.tap": "Compiling the double-tap wake and touch sensitivity service (NDK).",
   "build_rom.templates.crlf": "The line endings of templates/{name} were changed to the Windows form (CRLF). Scripts built from it do not run on the device. If you got this folder with git, run git config core.autocrlf false and check it out again.",
   "build_rom.tools.ndk_toolchain": "Expected exactly one NDK host toolchain for arm64/API 35."
 }

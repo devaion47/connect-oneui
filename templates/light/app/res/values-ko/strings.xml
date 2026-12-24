@@ -3,7 +3,6 @@
     <string name="app_name">LED 조명</string>
     <string name="summary">색 · 밝기 · 효과</string>
     <string name="keywords">RGB, 무드등, 조명, 불빛, 램프, 라이트, 네온, 카드 리더 불빛</string>
-    <string name="back">뒤로</string>
 
     <string name="on">사용 중</string>
     <string name="off">사용 안 함</string>

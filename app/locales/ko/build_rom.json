@@ -28,6 +28,8 @@
   "build_rom.stage.check": "이미지 파일 시스템을 검사해요.",
   "build_rom.stage.copy": "베이스 이미지({size}GiB)를 결과 폴더로 복사해요.",
   "build_rom.stage.diag": "진단 도구 npay-diag를 만들어요(Kotlin, d8).",
+  "build_rom.stage.display": "화면 색 서비스를 컴파일해요(NDK).",
+  "build_rom.stage.display_app": "화면 색 메뉴를 컴파일하고 서명해요(Java, d8).",
   "build_rom.stage.hash_base": "베이스 이미지의 SHA-256을 확인해요.",
   "build_rom.stage.hash_result": "만든 이미지의 SHA-256을 계산해요.",
   "build_rom.stage.hwtest": "하드웨어 점검 앱을 컴파일해요(Kotlin, d8).",
@@ -40,6 +42,7 @@
   "build_rom.stage.ramplus": "RAM Plus 메뉴의 글을 만들고 서명해요.",
   "build_rom.stage.reader": "카드 리더 서비스를 컴파일해요(NDK).",
   "build_rom.stage.sdk": "하드웨어 SDK를 컴파일해요(Kotlin).",
+  "build_rom.stage.tap": "두 번 두드려 켜기와 터치 민감도 서비스를 컴파일해요(NDK).",
   "build_rom.templates.crlf": "templates/{name}의 줄바꿈이 Windows 형식(CRLF)으로 바뀌어 있어요. 이대로 만들면 단말에서 스크립트가 돌지 않아요. git으로 받은 폴더면 git config core.autocrlf false로 바꾼 뒤 새로 받아 주세요.",
   "build_rom.tools.ndk_toolchain": "NDK에 arm64/API 35용 호스트 툴체인이 하나만 있어야 하는데 없거나 여러 개예요."
 }

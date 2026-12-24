@@ -1,0 +1,9 @@
+on post-fs-data
+    mkdir /data/misc/npay-display 0700 system system
+    restorecon_recursive /data/misc/npay-display
+
+service npay-display /system/bin/npay-display
+    class late_start
+    user system
+    group system
+    socket npay-display stream 0666 system shell

@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<kr.npay.connect.look.Page xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/page"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+
+    <TextView style="@style/Title.Big" android:text="@string/app_name" />
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+
+        <LinearLayout style="@style/Title.Bar">
+            <ImageButton android:id="@+id/back" style="@style/Title.Back" android:contentDescription="@string/back" />
+            <TextView style="@style/Title.Name" android:text="@string/app_name" />
+        </LinearLayout>
+
+        <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+            android:nestedScrollingEnabled="true">
+
+            <kr.npay.connect.look.Column style="@style/Column" android:paddingBottom="20dp">
+
+                <LinearLayout android:id="@+id/problem" style="@style/Card" android:layout_marginBottom="20dp"
+                    android:accessibilityLiveRegion="assertive" android:visibility="gone">
+                    <LinearLayout style="@style/Box">
+                        <TextView style="@style/Label" android:text="@string/problem" android:textColor="@color/warning" />
+                        <TextView style="@style/Label.Soft" android:text="@string/problem_detail" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <ImageView android:layout_width="match_parent" android:layout_height="176dp" android:background="@drawable/card"
+                    android:clipToOutline="true" android:contentDescription="@string/sample" android:scaleType="centerCrop"
+                    android:src="@drawable/sample" />
+
+                <LinearLayout android:id="@+id/choices" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:orientation="vertical" android:visibility="invisible">
+
+                    <LinearLayout style="@style/Card.Gap">
+                    <LinearLayout style="@style/Box">
+                        <TextView style="@style/Label" android:text="@string/warmth" />
+                        <SeekBar android:id="@+id/warmth" style="@style/Bar.Color" android:layout_marginTop="6dp"
+                            android:contentDescription="@string/warmth" android:max="100"
+                            android:progressDrawable="@drawable/warmth" android:thumb="@drawable/thumb" />
+                        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+                            <TextView style="@style/Label.Soft" android:layout_width="0dp" android:layout_weight="1" android:text="@string/cold" />
+                            <TextView style="@style/Label.Soft" android:layout_width="0dp" android:layout_weight="1" android:gravity="end"
+                                android:text="@string/warm" />
+                        </LinearLayout>
+                    </LinearLayout>
+                    </LinearLayout>
+
+                    <LinearLayout style="@style/Card.Gap">
+                        <Switch android:id="@+id/night" style="@style/Row.Switch" />
+                        <Button android:id="@+id/from" style="@style/Row.Tap" />
+                        <Button android:id="@+id/until" style="@style/Row.Tap" />
+                    <LinearLayout android:id="@+id/night_color" style="@style/Box">
+                        <TextView style="@style/Label" android:text="@string/night_warmth" />
+                        <SeekBar android:id="@+id/night_warmth" style="@style/Bar.Color" android:layout_marginTop="6dp"
+                            android:contentDescription="@string/night_warmth" android:max="100"
+                            android:progressDrawable="@drawable/warmth" android:thumb="@drawable/thumb" />
+                        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+                            <TextView style="@style/Label.Soft" android:layout_width="0dp" android:layout_weight="1" android:text="@string/cold" />
+                            <TextView style="@style/Label.Soft" android:layout_width="0dp" android:layout_weight="1" android:gravity="end"
+                                android:text="@string/warm" />
+                        </LinearLayout>
+                    </LinearLayout>
+                    </LinearLayout>
+
+                    <LinearLayout style="@style/Card.Gap">
+                        <Switch android:id="@+id/ambient" style="@style/Row.Switch" />
+                        <TextView android:id="@+id/room" style="@style/Row" android:accessibilityLiveRegion="polite"
+                            android:textSize="14sp" />
+                    </LinearLayout>
+
+                    <LinearLayout android:id="@+id/reset_card" style="@style/Card.Gap">
+                        <Button android:id="@+id/reset" style="@style/Row.Tap" android:text="@string/reset" />
+                    </LinearLayout>
+                </LinearLayout>
+            </kr.npay.connect.look.Column>
+        </ScrollView>
+
+        <!-- Outside of the scrolling part: the question must be on the screen whatever was changed. -->
+        <kr.npay.connect.look.Column android:id="@+id/bottom" style="@style/Column" android:paddingVertical="10dp"
+            android:background="@color/page" android:tag="bottom" android:visibility="gone">
+            <LinearLayout style="@style/Card" android:paddingTop="18dp" android:paddingBottom="6dp" android:showDividers="none">
+                <TextView style="@style/Label" android:accessibilityLiveRegion="polite" android:paddingHorizontal="24dp"
+                    android:text="@string/question" android:textFontWeight="600" />
+                <TextView android:id="@+id/left" style="@style/Label.Soft" android:layout_marginTop="4dp" android:paddingHorizontal="24dp" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp"
+                    android:divider="@drawable/split" android:dividerPadding="16dp" android:paddingHorizontal="12dp"
+                    android:showDividers="middle">
+                    <Button android:id="@+id/undo" style="@style/Row.Tap" android:layout_width="0dp" android:layout_weight="1"
+                        android:gravity="center" android:text="@string/undo" android:textFontWeight="600" />
+                    <Button android:id="@+id/keep" style="@style/Row.Tap" android:layout_width="0dp" android:layout_weight="1"
+                        android:gravity="center" android:text="@string/keep" android:textColor="?android:attr/colorPrimary"
+                        android:textFontWeight="600" />
+                </LinearLayout>
+            </LinearLayout>
+        </kr.npay.connect.look.Column>
+    </LinearLayout>
+</kr.npay.connect.look.Page>

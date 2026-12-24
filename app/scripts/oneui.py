@@ -128,6 +128,9 @@ HEALTH = [
     # 보며 기록을 남긴다(2026-12-23 실기). 이미지 안에 이 서비스를 쓰는 앱은 없다. 만드는 곳은 framework.jar지만 그 파일을 고치면
     # 미리 컴파일한 시스템 전체를 못 쓰게 되므로 부르는 쪽을 건너뛴다: const-string/jumbo v0 → goto/16 +0x1d; nop
     (0x239A50, "1b006a710100", "29001d000000"),
+    # InputManagerService.checkInputFeature: 두 번 두드려 켜기(비트 1)를 지원한다고 답한다. 설정의 메뉴가 이 답을 보고 나온다. 두드림은
+    # npay-tap이 찾는다. 기록용 코드 자리를 쓴다: or-int/lit8 v3, v3, 1; goto +0x16(return v3); nop
+    (0x83BEDA, "71103eef03000c00", "de03030128160000"),
 ]
 
 # 화면 모서리. SystemUI가 모서리를 둥글게 그리는 스위치(bool/config_enableRoundedCorner)를 켠다. 자원 표(resources.arsc)는 압축하지

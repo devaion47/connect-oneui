@@ -3,6 +3,6 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="48dp" android:height="52dp"
     android:viewportWidth="48" android:viewportHeight="52">
     <path android:strokeColor="@color/text_soft" android:strokeWidth="1.5" android:pathData="M15,7H33A4,4 0,0 1,37 11V41A4,4 0,0 1,33 45H15A4,4 0,0 1,11 41V11A4,4 0,0 1,15 7Z" />
-    <path android:strokeColor="@color/accent" android:strokeAlpha="0.25" android:strokeWidth="12" android:strokeLineCap="round" android:pathData="M33,8.5V37.5" />
-    <path android:strokeColor="@color/accent" android:strokeWidth="3" android:strokeLineCap="round" android:pathData="M33,8.5V24M33,30V37.5" />
+    <path android:strokeColor="?android:attr/colorPrimary" android:strokeAlpha="0.25" android:strokeWidth="12" android:strokeLineCap="round" android:pathData="M33,8.5V37.5" />
+    <path android:strokeColor="?android:attr/colorPrimary" android:strokeWidth="3" android:strokeLineCap="round" android:pathData="M33,8.5V24M33,30V37.5" />
 </vector>

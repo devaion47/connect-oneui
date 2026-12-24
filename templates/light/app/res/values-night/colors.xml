@@ -1,13 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="page">#050607</color>
-    <color name="card">#17191D</color>
-    <color name="text">#F1F3F6</color>
-    <color name="text_soft">#A2A9B4</color>
-    <color name="accent">#7FA9FF</color>
-    <color name="track">#343942</color>
-    <color name="warning">#FF9A90</color>
-    <color name="tile">#22252B</color>
-    <color name="tile_chosen">#1F2C47</color>
     <color name="other">#FFA05A</color>
 </resources>

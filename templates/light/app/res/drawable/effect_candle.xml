@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt" android:width="64dp" android:height="14dp"
-    android:viewportWidth="64" android:viewportHeight="14" android:tint="@color/accent">
+    android:viewportWidth="64" android:viewportHeight="14" android:tint="?android:attr/colorPrimary">
     <path android:pathData="M4,3H60A4,4 0,0 1,60 11H4A4,4 0,0 1,4 3Z">
         <aapt:attr name="android:fillColor">
             <gradient android:startX="0" android:endX="64" android:startY="0" android:endY="0">

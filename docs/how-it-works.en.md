@@ -35,7 +35,7 @@ Return to stock writes the stock `system_a` and `vbmeta_a` back and formats the 
 
 An update holds only the bytes that are new. For the rest, it only says where to find them in the system the terminal is running. That keeps it small and free of Samsung's content. If any Samsung content gets in, making the update stops (`ota_patch.py`).
 
-The terminal checks the signature of `update.txt` with the public key in the image, builds the new system in `/data`, checks its hash, and restarts into it. If it starts properly, it is copied to `system_a`. If not, the terminal goes back to the previous version.
+The terminal checks the signature of `update.txt` with the public key in the image, builds the new system, checks its hash, and restarts into it. Only the 1 MiB pieces that differ from the current `system_a` are written to `/data` and the rest is read from `system_a` (`Table.java`), so it does not take long. If that is not possible, or the last update did not start, the whole system is written. An update from `202612241208` writes the whole system, because that version still uses the old way. If it starts properly, it is copied to `system_a`. If not, the terminal goes back to the previous version.
 
 ## Using the terminal
 

@@ -64,7 +64,7 @@ class TemplateTest(unittest.TestCase):
 
     def test_policy_and_its_hash(self):
         """우리 규칙을 플랫폼 정책 끝에 더하고 해시를 맞춘다. 부팅 기록이 읽는 것의 규칙은 진단용 빌드에만 더한다."""
-        at, light = build_rom.SELINUX, build_rom.TEMPLATES / "light"
+        at = build_rom.SELINUX
         mapping, bootlog = b"(mapping)\n", (build_rom.TEMPLATES / "boot/npay-bootlog.cil").read_bytes()
         update = (build_rom.TEMPLATES / "ota/npay-ota.cil").read_bytes()
         for debug in (False, True):
@@ -77,9 +77,11 @@ class TemplateTest(unittest.TestCase):
             policy = files[at + "plat_sepolicy.cil"]
             self.assertTrue(policy.startswith(b"(base)\n") and b"(type npay_boot)" in policy)
             self.assertEqual(bootlog in policy, debug)
-            for ours in (update, (light / "npay-light.cil").read_bytes(), (build_rom.TEMPLATES / "oneui/npay-quiet.cil").read_bytes()):
+            for ours in (update, (build_rom.TEMPLATES / "oneui/npay-quiet.cil").read_bytes()):
                 self.assertIn(ours, policy)
-            self.assertIn((light / "file_contexts").read_bytes(), files[at + "plat_file_contexts"])
+            for name in ("light", "display"):
+                self.assertIn((build_rom.TEMPLATES / name / f"npay-{name}.cil").read_bytes(), policy)
+                self.assertIn((build_rom.TEMPLATES / name / "file_contexts").read_bytes(), files[at + "plat_file_contexts"])
             self.assertEqual(files[at + "plat_sepolicy_and_mapping.sha256"].decode(), hashlib.sha256(policy + mapping).hexdigest() + "\n")
         for line in bootlog.decode().splitlines():  # 읽기만 허용한다
             self.assertRegex(line, r"^(;.*|\(allow npay_boot (property_type|domain) \((file|dir|lnk_file) \((getattr|open|read|map|search| )+\)\)\))$")
@@ -222,7 +224,8 @@ class HwTestTest(unittest.TestCase):
         def run(argv, **kw):
             argv = [str(a) for a in argv]
             if "compile" in argv:  # Windows의 aapt2는 --dir의 한글 경로를 열지 못한다
-                self.assertEqual((argv[argv.index("--dir") + 1], kw["cwd"]), ("res", compile_ours.ota_image.TEMPLATES / "app"))
+                self.assertEqual(argv[argv.index("--dir") + 1], "res")
+                self.assertIn(kw["cwd"], (compile_ours.ota_image.TEMPLATES / "app", compile_ours.LOOK))
             for option, name in (("--java", "R.java"), ("-d", f"C{len(sources)}.class")):
                 if option in argv:
                     for partner in ("", "._"):
@@ -392,9 +395,7 @@ class BuildPropTest(unittest.TestCase):
 
 
 class LightTest(unittest.TestCase):
-    """설정의 LED 조명 메뉴를 One UI 이미지에 넣는 부분. 서비스는 test_light.py가, 앱은 test_light_app.py가 본다."""
-
-    LIGHT = build_rom.TEMPLATES / "light"
+    """설정의 LED 조명과 화면 색 메뉴를 One UI 이미지에 넣는 부분. 서비스와 앱은 test_light.py, test_light_app.py, test_display.py가 본다."""
 
     def test_services_are_compiled(self):
         made = []
@@ -402,8 +403,9 @@ class LightTest(unittest.TestCase):
                 patch.object(compile_ours, "compile_sdk"), patch.object(compile_ours, "compile_with_runtime"), patch.object(compile_ours, "dex"), \
                 patch.object(compile_ours.subprocess, "run", lambda argv, check: made.append((Path(argv[-1]).name, argv))):
             compile_ours.compile_hardware(Path(tmp), argparse.Namespace(ndk="ndk", kotlinc="k", android_jar="a"), Path(tmp))
-        self.assertEqual([name for name, _ in made], ["npay-reader", "npay-ir", "npay-light"])
-        self.assertIn(self.LIGHT / "service.cpp", made[-1][1])
+        self.assertEqual([name for name, _ in made], ["npay-reader", "npay-ir", "npay-light", "npay-tap", "npay-display"])
+        for (_, argv), folder in zip(made[2:], ("light", "tap", "display")):
+            self.assertIn(build_rom.TEMPLATES / folder / "service.cpp", argv)
 
     def test_files_in_the_image(self):
         """파일을 넣은 자리와 라벨이 init, SELinux, 삼성의 앱 목록에 적힌 것과 같다."""
@@ -414,22 +416,24 @@ class LightTest(unittest.TestCase):
             for part in path.encode().split(b"/"):
                 node = node.children.setdefault(part, Node(0o040755, 0, 0, label))
         write_image(root, tmp / "system.img", 1 << 20)
-        for name in ("npay-light", "npay-light.apk"):
+        for name in ("npay-light", "npay-light.apk", "npay-display", "npay-display.apk"):
             (tmp / name).write_text(name)
-        with Ext4Image(tmp / "system.img") as fs:
-            w = build_rom.ImageWriter(fs)
-            build_rom.add_light(w, tmp)
-            fs.check()
-            files, stats = {path: fs.read(path) for path in w.embedded}, {path: fs.stat(path) for path in w.embedded}
-        service, apk = "/system/bin/npay-light", "/system/priv-app/NpayLight/NpayLight.apk"  # priv-app이라야 서비스에 말을 걸 수 있다
-        self.assertEqual((files[service], files[apk]), (b"npay-light", b"npay-light.apk"))
-        self.assertEqual(files["/system/etc/init/npay-light.rc"], (self.LIGHT / "npay-light.rc").read_bytes())
-        self.assertIn(f"\nservice npay-light {service}\n", files["/system/etc/init/npay-light.rc"].decode())
-        self.assertEqual({path for path, st in stats.items() if st["mode"] == 0o755}, {service})
-        self.assertIn(stats[service]["context"].rstrip(b"\0").decode(), dict(line.split() for line in (self.LIGHT / "file_contexts").read_text().splitlines())[service])
-        package = ElementTree.parse(self.LIGHT / "app/AndroidManifest.xml").getroot().get("package")
-        self.assertIn(f'<allowed-system-preload package="{package}" />', files["/system/etc/sysconfig/npay-light.xml"].decode())
-        self.assertEqual(len(files), 4)
+        for name, app, add in (("npay-light", "NpayLight", build_rom.add_light), ("npay-display", "NpayDisplay", build_rom.add_display)):
+            with self.subTest(name), Ext4Image(tmp / "system.img") as fs:
+                w = build_rom.ImageWriter(fs)
+                add(w, tmp)
+                fs.check()
+                files, stats = {path: fs.read(path) for path in w.embedded}, {path: fs.stat(path) for path in w.embedded}
+                folder = build_rom.TEMPLATES / name.removeprefix("npay-")
+                service, apk = f"/system/bin/{name}", f"/system/priv-app/{app}/{app}.apk"  # priv-app이라야 서비스에 말을 걸 수 있다
+                self.assertEqual((files[service], files[apk]), (name.encode(), f"{name}.apk".encode()))
+                self.assertEqual(files[f"/system/etc/init/{name}.rc"], (folder / f"{name}.rc").read_bytes())
+                self.assertIn(f"\nservice {name} {service}\n", files[f"/system/etc/init/{name}.rc"].decode())
+                self.assertEqual({path for path, st in stats.items() if st["mode"] == 0o755}, {service})
+                self.assertIn(stats[service]["context"].rstrip(b"\0").decode(), dict(line.split() for line in (folder / "file_contexts").read_text().splitlines())[service])
+                package = ElementTree.parse(folder / "app/AndroidManifest.xml").getroot().get("package")
+                self.assertIn(f'<allowed-system-preload package="{package}" />', files[f"/system/etc/sysconfig/{name}.xml"].decode())
+                self.assertEqual(len(files), 4)
 
 
 class PrebuiltTest(unittest.TestCase):

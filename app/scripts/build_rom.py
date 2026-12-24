@@ -52,8 +52,8 @@ class Base:
 BASE = Base(4725043200, "14dc0201eeb9ea730b4901f634677347974b1b93a0b43b3dc8636fe0de56b871", "X133DXU5CZK3")
 # 배포본에 든 우리 프로그램과 앱(compile_ours.py가 만든다). 저장소에는 없다.
 PREBUILT = ROOT / "prebuilt"
-PREBUILT_FILES = ("npay-reader", "npay-ir", "npay-light", "npay-hardware-sdk.jar", "npay-diag.jar", "npay-hwtest.apk", "npay-light.apk",
-                  "npay-ramplus.apk", "npay-ota.jar", "npay-update.apk", "ota.der")
+PREBUILT_FILES = ("npay-reader", "npay-ir", "npay-light", "npay-tap", "npay-display", "npay-hardware-sdk.jar", "npay-diag.jar",
+                  "npay-hwtest.apk", "npay-light.apk", "npay-display.apk", "npay-ramplus.apk", "npay-ota.jar", "npay-update.apk", "ota.der")
 # 하드웨어 점검 앱. 사용자가 지울 수 있게 /system/app이 아니라 파일로만 넣고, 부팅 뒤 npay-defaults가 빌드마다 한 번
 # "pm install -r -g"로 일반 앱으로 설치한다(실행 권한도 그때 허용한다).
 HWTEST_PACKAGE = "kr.npay.connect.hwtest"
@@ -231,7 +231,8 @@ def add_selinux_policy(w, boot_debug):
     boot_rules += (ota_image.TEMPLATES / "npay-ota.cil").read_bytes()
     boot_rules += (TEMPLATES / "light/npay-light.cil").read_bytes()
     boot_rules += (TEMPLATES / "oneui/npay-quiet.cil").read_bytes()  # 실기에서 본 거부 기록 정리
-    labels = ["reader/file_contexts", "ir/file_contexts", "light/file_contexts"]
+    boot_rules += (TEMPLATES / "display/npay-display.cil").read_bytes()
+    labels = ["reader/file_contexts", "ir/file_contexts", "light/file_contexts", "display/file_contexts"]
     policy = original + b"\n" + rules.encode() + b"\n" + boot_rules
     contexts = SELINUX + "plat_file_contexts"
     ours = b"".join((TEMPLATES / name).read_bytes() for name in labels)
@@ -261,6 +262,21 @@ def add_light(w, stage):
     w.put("/system/etc/sysconfig/npay-light.xml", (TEMPLATES / "light/npay-light-sysconfig.xml").read_bytes())
     w.mkdir("/system/priv-app/NpayLight")
     w.put("/system/priv-app/NpayLight/NpayLight.apk", (stage / "npay-light.apk").read_bytes())
+
+
+def add_display(w, stage):
+    """설정 > 디스플레이의 화면 색 메뉴: 색을 바꾸는 서비스와 화면."""
+    w.put("/system/bin/npay-display", (stage / "npay-display").read_bytes(), 0o755, "npay_display_exec")
+    w.put("/system/etc/init/npay-display.rc", (TEMPLATES / "display/npay-display.rc").read_bytes())
+    w.put("/system/etc/sysconfig/npay-display.xml", (TEMPLATES / "display/npay-display-sysconfig.xml").read_bytes())
+    w.mkdir("/system/priv-app/NpayDisplay")
+    w.put("/system/priv-app/NpayDisplay/NpayDisplay.apk", (stage / "npay-display.apk").read_bytes())
+
+
+def add_tap(w, stage):
+    """두 번 두드려 화면 켜기와 터치 민감도. 설정의 스위치는 삼성 것을 쓴다(oneui.HEALTH의 checkInputFeature)."""
+    w.put("/system/bin/npay-tap", (stage / "npay-tap").read_bytes(), 0o755)
+    w.put("/system/etc/init/npay-tap.rc", (TEMPLATES / "tap/npay-tap.rc").read_bytes())
 
 
 def add_hwtest(w, hwtest):
@@ -303,6 +319,8 @@ def edit_image(image, prebuilt, made, options, build_id):
         add_selinux_policy(w, bool(debug))
         add_reader_and_defaults(w, prebuilt, options, build_id)
         add_light(w, prebuilt)
+        add_display(w, prebuilt)
+        add_tap(w, prebuilt)
         w.put(RAM_PLUS_TEXTS, (prebuilt / "npay-ramplus.apk").read_bytes())
         add_hwtest(w, prebuilt / "npay-hwtest.apk")
         if debug:

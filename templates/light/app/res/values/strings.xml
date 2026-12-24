@@ -3,7 +3,6 @@
     <string name="app_name">LED lighting</string>
     <string name="summary">Color · brightness · effects</string>
     <string name="keywords">RGB, mood light, lamp, glow, neon, light color, card reader light</string>
-    <string name="back">Back</string>
 
     <string name="on">On</string>
     <string name="off">Off</string>
