@@ -23,7 +23,7 @@ When power comes on, the BROM built into the chip starts the Preloader, the Prel
 4. **Stock backup** (`stock_backup.py`): extracts the stock `system_a` from the backup, zips everything, and reads it back to check it.
 5. **Install** (`install_rom.py`): writes `system_a` and `vbmeta_a`. Install also formats `userdata` and `metadata`. The Preloader, bootloader, kernel, and vendor are not touched.
 
-Return to stock writes the stock `system_a` and `vbmeta_a` back and formats the data. The bootloader stays unlocked.
+Return to stock writes the stock `system_a` and `vbmeta_a` back and formats the data. The bootloader stays unlocked. Update device writes only `system_a` and needs no backup. Before writing, it checks the size of `system_a` and stops if the terminal does not run One UI 9.
 
 ## How the image is made
 

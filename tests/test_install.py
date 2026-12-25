@@ -118,6 +118,44 @@ class InstallTest(unittest.TestCase):
             self.flash("update", "ERASE-USERDATA:fixture")
         self.assertEqual(self.device.ops, [])
 
+    def update_only(self, action="update", confirm="KEEP-USERDATA:fixture"):
+        rom.flash(self.device, action, self.img, None, None, None, confirm, True)
+
+    def test_update_without_backups(self):
+        """백업 없이 하는 업데이트는 system_a만 쓴다. One UI보다 작은 system_a면 쓰지 않고 다시 켠다."""
+        with patch.object(rom, "SMALLEST", DEVICE_SYSTEM_BYTES):
+            self.update_only("preflight")
+            with self.assertRaises(ValueError):
+                self.update_only(confirm="")
+            with self.assertRaises(ValueError):
+                self.update_only("install", "ERASE-USERDATA:fixture")
+            self.assertEqual(self.device.ops, [])
+            self.update_only()
+            self.assertEqual([c[0] for c in self.device.ops],
+                             ["reboot", "gsi", "resize-logical-partition", "-S", "resize-logical-partition", "reboot"])
+            self.device = Fake()
+            self.device.room = 0  # 늘릴 자리가 없다
+            with self.assertRaisesRegex(ValueError, "Not enough space"):
+                self.update_only()
+            self.assertNotIn("-S", [c[0] for c in self.device.ops])
+        self.device = Fake()  # 순정 크기
+        with self.assertRaisesRegex(ValueError, "not installed"):
+            self.update_only()
+        self.assertEqual(self.device.ops, [("reboot", "fastboot"), ("reboot",)])
+
+    def test_only_update_runs_without_backups(self):
+        for action, runs in (("preflight", True), ("update", True), ("install", False), ("restore", False)):
+            with self.subTest(action), patch.object(sys, "argv", ["install_rom.py", action, "--serial", "SN"]), patch.object(rom, "Device"), \
+                    patch.object(rom, "read_manifest", return_value={}), patch.object(rom, "release_image", return_value=self.img), \
+                    patch.object(rom, "flash") as flash:
+                if runs:
+                    rom.main()
+                    self.assertIsNone(flash.call_args.args[3])
+                else:
+                    with self.assertRaisesRegex(ValueError, "--backups"):
+                        rom.main()
+                    flash.assert_not_called()
+
     def test_restore(self):
         """다른 Android가 쓴 데이터로는 순정이 켜지지 않으므로 되돌릴 때도 지운다."""
         self.device.size_a = self.size

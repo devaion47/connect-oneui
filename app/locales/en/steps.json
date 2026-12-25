@@ -17,7 +17,7 @@
   "steps.unlock.about": "Unlocks the bootloader so another system can run. This is the first step that writes to the terminal.\nBefore writing, it checks that the backup belongs to this terminal and asks you to confirm.\nAfter unlocking, the data on the terminal and the payment features can no longer be used.",
   "steps.unlock.detail": "Unlock the bootloader and check that it is unlocked",
   "steps.unlock.title": "Bootloader unlock",
-  "steps.update.about": "If there is no image for this version, makes one from the Samsung firmware zip.\nUses the backup from the first install to check that this is the right terminal.\nReplaces only the system. Your apps and data stay.",
+  "steps.update.about": "If there is no image for this version, makes one from the Samsung firmware zip.\nChecks that the terminal runs One UI 9. The stock backup is not needed.\nReplaces only the system. Your apps and data stay.",
   "steps.update.detail": "Moves to the new version and keeps apps and data",
   "steps.update.title": "Update device"
 }

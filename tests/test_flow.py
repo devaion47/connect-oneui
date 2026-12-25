@@ -379,7 +379,7 @@ class FlowTest(unittest.TestCase):
         flow.session, flow.serial = session, "SER"
         flow.newest_version = lambda ota: 0
         flow.step_setup = lambda: done.append("setup")
-        flow.ensure_bootloader = lambda: done.append("connect")
+        flow.ensure_bootloader = lambda known: done.append("connect")
         flow.probe_device = dict
 
         def build_rom():
@@ -412,11 +412,35 @@ class FlowTest(unittest.TestCase):
         with self.assertRaises(Cancelled):
             flow.run_update()
         self.assertEqual(done, [])
-        flow, done = self.update_flow()
-        (flow.session / "stock-system_a.img").unlink()  # 백업이 모자라면 단말을 건드리지 않는다
-        with self.assertRaises(Abort):
-            flow.run_update()
-        self.assertEqual(done, ["setup"])
+
+    def test_update_needs_no_backup(self):
+        """백업이 없는 컴퓨터에서도 업데이트한다. 스크립트에 백업을 넘기지 않고, 폴더를 묻거나 만들지도 않는다."""
+        flow, done = self.update_flow([True, True], record=False)
+        flow.session, calls, script = None, [], flow.script
+        flow.script = lambda *args, **kw: calls.append(args) or script(*args, **kw)
+        flow.pick_session = lambda: self.fail("백업을 물었다")
+        flow.run_update()
+        self.assertEqual([args[1] for args in calls], ["preflight", "update"])
+        self.assertFalse([args for args in calls if "--backups" in args])
+        self.assertIsNone(flow.state.get("session"))
+
+    def test_update_takes_another_device(self):
+        """체크포인트와 다른 단말도 맞는지 묻고 업데이트한다. 설치하던 단말의 기록은 바꾸지 않는다."""
+        for answers, goes_on in (([True], True), ([False], False)):
+            with self.subTest(goes_on):
+                flow = self.flow(answers)
+                flow.serial = "OLD"
+                flow.state.set("serial", "OLD")
+                flow.script = lambda *args, **kw: (0, "")
+                with mock.patch.object(core.env, "runs", return_value=True), \
+                        mock.patch.object(core, "quiet_run", return_value=mock.Mock(stdout="NEW fastboot\n")):
+                    if goes_on:
+                        flow.ensure_bootloader(known=False)
+                        self.assertEqual(flow.serial, "NEW")
+                    else:
+                        with self.assertRaises(Abort):
+                            flow.ensure_bootloader(known=False)
+                self.assertEqual(flow.state.get("serial"), "OLD")
 
     def install_flow(self, options, answers, codes=()):
         """빌드 하나를 설치하는 흐름과 부른 명령의 목록. codes는 부팅 기록 읽기의 종료 값이다."""
@@ -428,7 +452,7 @@ class FlowTest(unittest.TestCase):
             (session / name).write_bytes(b"x")
         flow = self.flow(answers)
         flow.session, flow.release, flow.serial = session, release, "SER"
-        flow.pick_session = flow.ensure_bootloader = lambda: None
+        flow.pick_session = flow.ensure_bootloader = lambda **kw: None
         flow.pick_release, flow.probe_device = lambda: True, dict
         flow.ui.choose = lambda question, options, default=None: 1  # install
         flow.confirm_write = lambda expected, detail: expected

@@ -47,6 +47,7 @@
   "install_rom.plan": "Verify reference/profile, backups, serial/product, unlocked bootloader and slot A.\nEnter fastbootd, verify snapshot, logical partition and main_a space.\nDrop a system that an update over the air left ready.\nGrow system_a if needed, flash system_a, format userdata F2FS.\nIf the build takes updates over the air, grow system_a further so that a larger one fits.\nReturn to bootloader, flash stock vbmeta_a with AVB disable flags and reboot.\nupdate: the same steps for a newer build of the installed release, without the format.",
   "install_rom.release.image": "The release system.img does not match manifest.json.",
   "install_rom.release.profile": "Wrong release profile or base.",
+  "install_rom.update.not_oneui": "One UI 9 is not installed on this device. Nothing was written and the device was restarted. For a first install, use 'Fresh install' in the Install tab.",
   "install_rom.update.rom_changed": "This differs from the installed ROM ({installed}), so it cannot be updated without erasing the data. Please do a fresh install.",
   "install_rom.update.rom_unknown": "There is no record of what is installed on this device. Updating a ROM other than One UI 9 without erasing the data may leave it unable to start."
 }

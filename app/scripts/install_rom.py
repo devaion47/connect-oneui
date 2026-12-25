@@ -34,6 +34,8 @@ INSTALLED = "installed.json"
 NO_STAGED = ("No GSI is installed", "Could not find GSI install", "Unrecognized command")
 # 무선 업데이트가 있는 빌드의 system_a에 더 줄 자리(MiB). 앞의 것부터 해 본다.
 ROOM = (2048, 1536, 1286, 1024, 512, 256, 128)
+# 공개한 One UI 9 이미지 가운데 가장 작은 것의 크기(202612241208). system_a가 이보다 작으면 One UI 9가 깔린 단말이 아니다(순정은 1.6GB)
+SMALLEST = 4725043200
 
 
 def stamp(path):
@@ -173,6 +175,8 @@ def read_manifest(folder):
 
 def last_install(folder):
     """마지막으로 쓴 빌드의 기록. 없거나 읽을 수 없으면 빈 dict."""
+    if folder is None:
+        return {}
     try:
         return json.loads((folder / INSTALLED).read_text(encoding="utf-8"))
     except (OSError, ValueError):
@@ -305,8 +309,41 @@ def metadata_format(folder):
     return "ext4" if head[1080:1082] == b"\x53\xef" else "f2fs"
 
 
+def flash_update(device, action, image, confirm, ota):
+    """One UI 9가 깔린 단말의 system_a만 새 빌드로 바꾼다. 백업은 쓰지 않는다. vbmeta_a는 설치할 때 검증을 끄고 써 두었으므로 그대로 둔다."""
+    require(action in ("preflight", "update"), t("install_rom.need_backups"))
+    device.bootloader(PRODUCT)
+    if action == "preflight":
+        print(t("install_rom.flash.preflight_ok"))
+        return
+    require(confirm == "KEEP-USERDATA:" + device.serial, t("install_rom.flash.confirm", expected="KEEP-USERDATA:" + device.serial))
+    device.switch("fastboot")
+    device.logical()
+    size, now = image.stat().st_size, device.size("system_a")
+    if now < SMALLEST:
+        device.fb("reboot", timeout=60)  # 아직 아무것도 쓰지 않았으므로 쓰던 시스템으로 돌려보낸다
+        raise ValueError(t("install_rom.update.not_oneui"))
+    drop_staged(device, ota)
+    if size > now:
+        print(t("install_rom.flash.resizing"), flush=True)
+        try:  # 백업의 분할 표가 없으니 자리가 있는지는 fastbootd가 판단한다. 모자라면 쓰기 전에 거절한다
+            device.fb("resize-logical-partition", "system_a", str(size), timeout=90)
+        except ValueError as e:
+            raise ValueError(f"{t('install_rom.flash.no_space')}\n{e}") from e
+        require(device.size("system_a") >= size, t("install_rom.flash.resize_check"))
+    print(t("install_rom.flash.system"), flush=True)
+    device.fb("-S", "128M", "flash", "system_a", str(image), timeout=900, stream=True)
+    if ota:
+        leave_room(device, size)
+    device.fb("reboot", timeout=60)
+    print(t("install_rom.flash.rebooted"))
+
+
 def flash(device, action, image, folder, identity, group, confirm, ota=False):
-    """ota는 쓸 이미지에 무선 업데이트가 들어 있는지다."""
+    """ota는 쓸 이미지에 무선 업데이트가 들어 있는지다. folder가 None이면 백업 없이 하는 업데이트다(flash_update)."""
+    if folder is None:
+        flash_update(device, action, image, confirm, ota)
+        return
     metadata = metadata_format(folder)
     device.bootloader(identity["product"])
     vbmeta = folder / "stock-vbmeta_a.bin"
@@ -371,17 +408,17 @@ def main():
         for k in ("product", "current-slot", "is-userspace", "unlocked", "secure"):
             print(f"{k}={device.var(k)}")
         return
-    require(a.backups, t("install_rom.need_backups"))
+    require(a.backups or a.action in ("preflight", "update"), t("install_rom.need_backups"))
     device = Device(a.serial)
     device.bootloader(PRODUCT)
-    identity, group = verify_backups(a.backups, a.serial)
+    identity, group = verify_backups(a.backups, a.serial) if a.backups else (None, None)
     release = a.release or Path("out/npay")
     manifest = None if a.action == "restore" else read_manifest(release)
     image = a.backups / "stock-system_a.img" if a.action == "restore" else release_image(release)
-    if a.action == "update":
+    if a.action == "update" and a.backups:
         check_update(a.backups, BASE.rom)
     flash(device, a.action, image, a.backups, identity, group, a.confirm, bool(manifest and manifest.get("ota")))
-    if a.action != "preflight":
+    if a.action != "preflight" and a.backups:
         record_install(a.backups, a.action, manifest)
 
 

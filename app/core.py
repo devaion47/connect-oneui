@@ -325,8 +325,9 @@ class Flow(Runner, SetupTools):
         p = self.session / "device.json" if self.session else None
         return json.loads(p.read_text(encoding="utf-8"))["serial"] if p and p.is_file() else None
 
-    def ensure_bootloader(self):
-        """기기를 bootloader fastboot로 들이고 시리얼을 정한다."""
+    def ensure_bootloader(self, known=True):
+        """기기를 bootloader fastboot로 들이고 시리얼을 정한다. known이 아니면 백업이나 체크포인트의 단말이 아니어도 되고, 다른
+        단말이면 맞는지 물은 뒤 이번에만 쓴다."""
         if not env.runs("fastboot", "--version"):
             raise Abort(t("session_pick.no_fastboot"))
         self.ui.notice(t("session_pick.fastboot.notice"))
@@ -338,6 +339,11 @@ class Flow(Runner, SetupTools):
         if len(rows) != 1:
             raise Abort(t("session_pick.fastboot.not_one", rows=rows))
         found = rows[0][0]
+        if not known:
+            if self.serial != found and not self.ui.ask(t("session_pick.serial.confirm", serial=found), True):
+                raise Abort(t("session_pick.serial.unconfirmed"))
+            self.serial = found
+            return
         recorded = self.device_serial()
         if recorded and recorded != found:
             raise Abort(t("session_pick.serial.session_mismatch", found=found, recorded=recorded))
@@ -771,7 +777,7 @@ class Flow(Runner, SetupTools):
 
     def run_update(self):
         """'단말 업데이트' 메뉴(app.cli update): 필요한 도구를 확인하고, 이 버전의 이미지를 만들어 데이터를 둔 채 쓴다.
-        체크포인트의 단계는 건드리지 않는다. 단말에 쓰기 직전의 확인은 설치 단계와 같다."""
+        순정 백업은 쓰지 않는다. 체크포인트의 단계는 건드리지 않는다. 단말에 쓰기 직전의 확인은 설치 단계와 같다."""
         self.run_start = time.monotonic()
         self.ask_output_dir()
         self.report_steps()
@@ -779,28 +785,30 @@ class Flow(Runner, SetupTools):
         if not self.ui.ask(t("update.ask"), True, labels=(t("update.start"), t("common.stop"))):
             raise Cancelled()
         self.step_setup()
-        self.pick_backup()
         # 이 컴퓨터로 설치한 기록이 없으면 다른 ROM일 수 있다. 데이터를 둔 채 바꾸면 켜지지 않으므로 먼저 묻는다
-        if not (self.state.get("installed_release") or (self.session / "installed.json").is_file()) \
+        if not (self.state.get("installed_release") or (self.session and (self.session / "installed.json").is_file())) \
                 and not self.ui.ask(t("update.unknown"), False, danger=True, labels=(t("update.installed"), t("common.no"))):
             raise Abort(t("update.not_oneui"))
         self.pick_update()
-        self.write_rom("update")
+        self.write_rom("update", backups=False)
 
-    def write_rom(self, action):
-        """단말을 bootloader로 들여 백업·이미지와 대조하고, 확인을 받은 뒤 쓴다. action은 update, install, restore."""
+    def write_rom(self, action, backups=True):
+        """단말을 bootloader로 들여 백업·이미지와 대조하고, 확인을 받은 뒤 쓴다. action은 update, install, restore.
+        backups가 아니면 백업 없이 update만 한다."""
         s = self.session
-        if from_other_rom(s):
+        given = ("--backups", s) if backups else ()
+        if backups and from_other_rom(s):
             self.ui.warn(t("install.restore.other_rom" if action == "restore" else "backup.other_rom"))
-        self.ensure_bootloader()
+        self.ensure_bootloader(known=backups)
         values = self.probe_device()
         self.ui.say(" · ".join(f"{k}={v}" for k, v in values.items()))
         if action != "restore":  # restore는 쓰기 전에 스스로 백업과 단말을 확인한다
-            self.ui.say(t("install.preflight.explain"))
-            self.must(self.script("install_rom", "preflight", "--serial", self.serial, "--backups", s, "--release",
+            if backups:
+                self.ui.say(t("install.preflight.explain"))
+            self.must(self.script("install_rom", "preflight", "--serial", self.serial, *given, "--release",
                                   self.release, label=t("install.preflight.label"), expect=240), t("install.preflight.failed"))
         expected = {"update": "KEEP-USERDATA:", "install": "ERASE-USERDATA:", "restore": "RESTORE-A:"}[action] + self.serial
-        typed = self.confirm_write(expected, t(f"install.detail.{action}"))
+        typed = self.confirm_write(expected, t(f"install.detail.{action}" if backups else "update.detail"))
         self.state.set("install_action", action)
         if action == "restore":
             self.must(self.script("install_rom", "restore", "--serial", self.serial, "--backups", s, "--confirm", typed,
@@ -810,7 +818,7 @@ class Flow(Runner, SetupTools):
             self.ui.say(t("install.restore.done"))
             return
         # 백업 해시 대조(쓰기·복구용 약 1.7GB, 통과한 파일은 기억) 뒤 system 기록(약 3분), vbmeta 기록, 재부팅.
-        self.must(self.script("install_rom", action, "--serial", self.serial, "--backups", s, "--release",
+        self.must(self.script("install_rom", action, "--serial", self.serial, *given, "--release",
                               self.release, "--confirm", typed, label=action, expect=600, cancellable=False),
                   t("install.write.failed", action=action))
         self.state.set("installed_release", str(self.release))  # 빌드 목록의 '마지막으로 설치함'

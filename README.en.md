@@ -139,7 +139,7 @@ On the **ROM builds** tab, **New build** makes an image without the terminal. Yo
 
 After installing, get updates over the air in **Settings > Software update** on the terminal. Your apps and data stay. The update files are in this repository's releases, and only files with the right signature are installed.
 
-If an update can't be installed over the air, the terminal tells you. In that case, get the new version of the tool and press **Update device** at the top of the window. It makes the image and writes it to the terminal over USB. Your apps and data stay. You need the stock backup from the first install and the Samsung firmware zip.
+If an update can't be installed over the air, the terminal tells you. In that case, get the new version of the tool and press **Update device** at the top of the window. It makes the image and writes it to the terminal over USB. Your apps and data stay. You only need the Samsung firmware zip, not the stock backup.
 
 ![Starting an update](docs/screenshots/update-en.png)
 

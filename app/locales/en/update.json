@@ -1,5 +1,6 @@
 {
-  "update.ask": "Updates a device that already runs One UI 9 from this tool, over USB. Apps and data stay.\n\nYou need the stock backup from the first install and the Samsung firmware zip. The image is built first, then you are told when to connect the device. Start?",
+  "update.ask": "Updates a device that already runs One UI 9 from this tool, over USB. Apps and data stay.\n\nYou only need the Samsung firmware zip, not the stock backup. The image is built first, then you are told when to connect the device. Start?",
+  "update.detail": "Writes system_a only. User data stays.",
   "update.installed": "Yes, it is",
   "update.not_oneui": "Nothing was updated and nothing was written to the device. For a first install, choose 'Fresh install' in step 5, Install ROM.",
   "update.reuse": "Using the build already made for this version: {path}",

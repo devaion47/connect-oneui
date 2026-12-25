@@ -47,6 +47,7 @@
   "install_rom.plan": "베이스·프로필, 백업, 시리얼·product, 언락된 bootloader, A 슬롯을 확인해요.\nfastbootd에 들어가 snapshot, 논리 파티션, main_a 공간을 확인해요.\n무선 업데이트가 준비해 둔 시스템이 있으면 버려요.\n필요하면 system_a를 늘리고, system_a를 쓰고, userdata를 F2FS로 포맷해요.\n무선 업데이트가 있는 빌드면 다음 업데이트가 커져도 들어가게 system_a를 더 늘려요.\nbootloader로 돌아가 순정 vbmeta_a를 AVB 검증 해제 플래그로 쓰고 재부팅해요.\nupdate: 같은 과정으로 설치된 빌드를 새 빌드로 바꾸고, 포맷만 하지 않아요.",
   "install_rom.release.image": "빌드의 system.img가 manifest.json과 맞지 않아요.",
   "install_rom.release.profile": "빌드의 프로필이나 베이스가 맞지 않아요.",
+  "install_rom.update.not_oneui": "One UI 9가 깔린 단말이 아니에요. 아무것도 쓰지 않고 단말을 다시 켰어요. 처음 설치하는 단말이면 설치 탭에서 '새로 설치'로 진행해 주세요.",
   "install_rom.update.rom_changed": "지금 깔려 있는 ROM({installed})과 달라서 데이터를 두고 업데이트할 수 없어요. 새로 설치해 주세요.",
   "install_rom.update.rom_unknown": "이 단말에 무엇이 깔려 있는지 기록이 없어요. One UI 9가 아닌 ROM 위에 데이터를 두고 올리면 켜지지 않을 수 있어요."
 }

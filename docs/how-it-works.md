@@ -23,7 +23,7 @@
 4. **순정 백업**(`stock_backup.py`): 백업에서 순정 `system_a`를 꺼내고, 모두 zip으로 묶어 다시 읽어 확인해요.
 5. **설치**(`install_rom.py`): `system_a`와 `vbmeta_a`를 써요. '새로 설치'는 `userdata`와 `metadata`도 포맷해요. Preloader, bootloader, 커널, vendor는 건드리지 않아요.
 
-'순정으로 되돌리기'는 순정 `system_a`와 `vbmeta_a`를 다시 쓰고 데이터를 포맷해요. 언락 상태는 그대로예요.
+'순정으로 되돌리기'는 순정 `system_a`와 `vbmeta_a`를 다시 쓰고 데이터를 포맷해요. 언락 상태는 그대로예요. '단말 업데이트'는 백업 없이 `system_a`만 써요. 쓰기 전에 `system_a`의 크기를 보고 One UI 9가 깔린 단말이 아니면 멈춰요.
 
 ## 이미지를 만드는 방법
 
