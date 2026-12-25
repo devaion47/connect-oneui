@@ -587,7 +587,6 @@ public class AlertDialog {
     "android/os/Handler.java": "package android.os; public class Handler { public Handler(Looper l) { } public void postDelayed(Runnable r, long ms) { } public void removeCallbacks(Runnable r) { } }",
     "android/os/Looper.java": "package android.os; public class Looper { public static Looper getMainLooper() { return null; } }",
     "android/os/storage/StorageManager.java": "package android.os.storage; public class StorageManager { public static final String ACTION_MANAGE_STORAGE = \"\"; }",
-    "kr/npay/connect/look/Page.java": "package kr.npay.connect.look; public class Page extends android.view.View { public void hideBack() { } }",
     "android/view/View.java": """package android.view;
 public class View {
     public static final int VISIBLE = 0, GONE = 8;
@@ -620,7 +619,7 @@ public class Switch extends android.view.View {
 }""",
     "kr/npay/connect/update/R.java": """package kr.npay.connect.update;
 class R {
-    static class id { static final int page = 0, back = 1, auto = 2; }
+    static class id { static final int page = 0, auto = 1; }
     static class layout { static final int update = 0; }
     static class string { static final int ask_install_title = 0, ask_install = 1, ask_install_twice = 8, install = 2, ask_restart_title = 3, ask_restart = 4, ask_restart_new = 5, restart_now = 6, later = 7; }
 }""",

@@ -19,6 +19,7 @@ from ogg_lead import lead  # noqa: E402
 TEMPLATES = Path(__file__).resolve().parents[2] / "templates" / "oneui"
 SYSTEM_EXT = "/system/system_ext/etc/"
 SERVICES = "/system/framework/services.jar"
+SEMWIFI = "/system/framework/semwifi-service.jar"
 BOOTCHECKER = "/system/etc/init/bootchecker.rc"
 PRISM = "/prism/etc/init/init.rc"
 SALES_CODE = "/prism/etc/sales_code.dat"
@@ -131,6 +132,24 @@ HEALTH = [
     # InputManagerService.checkInputFeature: 두 번 두드려 켜기(비트 1)를 지원한다고 답한다. 설정의 메뉴가 이 답을 보고 나온다. 두드림은
     # npay-tap이 찾는다. 기록용 코드 자리를 쓴다: or-int/lit8 v3, v3, 1; goto +0x16(return v3); nop
     (0x83BEDA, "71103eef03000c00", "de03030128160000"),
+]
+
+# semwifi-service.jar 안의 classes.dex(압축하지 않음). 위치는 jar 파일의 처음부터다.
+# 퀵 셰어는 Wi-Fi Direct 주소(SemWifiP2pServiceImpl.mP2pFactoryMac)를 블루투스로 알리고 상대가 그 주소로 연결한다. 순정은 삼성
+# vendor의 Wi-Fi HAL에 묻는데 단말에는 그 HAL이 없어 늘 null이다. wlan0에서 계산하면 p2p0의 진짜 주소와 달라 연결하지 못한다
+# (GitHub 이슈로 받은 분석과 수정이며, 그 단말에서 갤럭시 폰과 양방향으로 주고받았다)
+P2P_MAC = [
+    # setP2pFactoryMacAddress: p2p0의 주소를 읽어 원래의 저장하는 자리로 간다. 없거나 6바이트가 아니면 그냥 돌아간다
+    #   v0 = NetworkInterface.getByName("p2p0");  if-eqz v0 → 17(return-void);  v0 = v0.getHardwareAddress();  if-eqz v0 → 17
+    #   if (v0.length != 6) goto 17;  v1 = "SemWifiP2pService";  goto 48
+    (0x26B038,
+     "545013311a01cd51390008001a0542957120c00551000e006e10ca4e00000c00390008001a0552997120c00551000e00",
+     "1a003fa071101e8e00000c00380011006e101f8e00000c0038000b0021021263333207001a01cd512834000000000e00"),
+    # getP2pFactoryMacAddress: 주소는 Wi-Fi를 켤 때마다 바뀌므로 예전 값을 돌려주지 않고 부를 때마다 읽는다. if-nez v0 → nop; nop
+    (0x269F32, "39001200", "00000000"),
+    # handleBootCompleted: 부팅 때 미리 읽던 것을 뺀다. 여기에는 예외를 받는 곳이 없어, 그 순간 p2p0이 사라지면 system_server가
+    # 죽는다. 위에서 부를 때마다 읽으므로 필요 없다. invoke-virtual setP2pFactoryMacAddress → nop 세 개
+    (0x26AA5A, "6e10fe3e0000", "000000000000"),
 ]
 
 # 화면 모서리. SystemUI가 모서리를 둥글게 그리는 스위치(bool/config_enableRoundedCorner)를 켠다. 자원 표(resources.arsc)는 압축하지
@@ -407,9 +426,10 @@ def adapt(w, permissive=False, ota=False):
     for path, rows in NATIVE.items():
         fs.patch(path, byte_edits(rows + extra.get(path, [])))
         w.record(path)
-    update_profile(fs, SERVICES + ".prof", *patch_dex(fs, SERVICES, HEALTH))
-    w.record(SERVICES)
-    w.record(SERVICES + ".prof")
+    for path, rows in ((SERVICES, HEALTH), (SEMWIFI, P2P_MAC)):
+        update_profile(fs, path + ".prof", *patch_dex(fs, path, rows))
+        w.record(path)
+        w.record(path + ".prof")
     patch_zip(fs, SYSTEMUI, b"resources.arsc", lambda data, start: replace_bytes(data, start, CORNER, SYSTEMUI))
     for name in CORNER_IMAGES:
         patch_zip(fs, SYSTEMUI, name, lambda data, _start: replace_bits(data, *CORNER_SIZE, SYSTEMUI))

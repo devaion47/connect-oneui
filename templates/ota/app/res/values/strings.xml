@@ -2,7 +2,6 @@
 <resources>
     <string name="app_name">Software update</string>
     <string name="keywords">system update, firmware, new version, upgrade</string>
-    <string name="back">Back</string>
 
     <string name="unknown">Check whether there is a new version</string>
     <string name="checking">Checking for updates</string>

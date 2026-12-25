@@ -49,7 +49,7 @@ class Base:
 
 
 # Galaxy Tab A11 Wi-Fi(SM-X133, KOO) 순정 펌웨어 X133DXU5CZK3. 단말 한 대에서 부팅했다(2026-12-22).
-BASE = Base(4725043200, "14dc0201eeb9ea730b4901f634677347974b1b93a0b43b3dc8636fe0de56b871", "X133DXU5CZK3")
+BASE = Base(4798525440, "b0fc1c8e571ce88062c950d73b0a8195b31d07311840672e3adb9da491227bdb", "X133DXU5CZK3")
 # 배포본에 든 우리 프로그램과 앱(compile_ours.py가 만든다). 저장소에는 없다.
 PREBUILT = ROOT / "prebuilt"
 PREBUILT_FILES = ("npay-reader", "npay-ir", "npay-light", "npay-tap", "npay-display", "npay-hardware-sdk.jar", "npay-diag.jar",

@@ -111,6 +111,17 @@ class RomDefaultsTest(unittest.TestCase):
         self.assertIn("setprop ctl.restart adbd", self.log())
         self.assertNotIn("setprop service.adb.tcp.port 5555", self.log())
 
+    def test_added_apps_get_their_permissions_once_per_build(self):
+        """데이터를 두고 업데이트하면 새로 넣은 시스템 앱이 권한 없이 시작할 수 있어 빌드마다 한 번 허용한다."""
+        self.boot(NPAY_BUILD="b1")
+        granted = [line.split()[2:] for line in self.log().splitlines() if line.startswith("pm grant ")]
+        self.assertIn(["com.samsung.android.aware.service", "android.permission.ACCESS_BACKGROUND_LOCATION"], granted)
+        self.assertIn(["com.samsung.android.allshare.service.mediashare", "android.permission.NEARBY_WIFI_DEVICES"], granted)
+        self.boot(NPAY_BUILD="b1")
+        self.assertEqual(self.log().count("pm grant "), len(granted))
+        self.boot(NPAY_BUILD="b2")
+        self.assertEqual(self.log().count("pm grant "), 2 * len(granted))
+
     def test_boot_log_keeps_two_boots(self):
         """진단용 빌드의 로그는 지금 부팅과 바로 앞 부팅 것만 남긴다. /metadata가 마운트되지 않으면 그만둔다. logcat은 돌아가며
         덮어써서 앞부분이 사라지므로 처음 것은 따로 남긴다."""

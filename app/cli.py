@@ -18,8 +18,8 @@ from .ui import UI, Abort, Cancelled
 
 COLOR = sys.stdout.isatty()
 SCRIPTS = ("import_firmware", "build_rom", "enter_fastboot", "brom_unlock", "stock_backup", "install_rom")
-FLOW_COMMANDS = ("resume", "restart", "from", "setup", "build")
-COMMANDS = ("resume", "restart", "from", "status", "setup", "build", "attach", "answer", "stop")
+FLOW_COMMANDS = ("resume", "restart", "from", "setup", "build", "update")
+COMMANDS = ("resume", "restart", "from", "status", "setup", "build", "update", "attach", "answer", "stop")
 YES, NO = ("y", "yes", "ㅛ"), ("n", "no", "ㅜ")  # ㅛ·ㅜ는 한글 자판에서 y·n 자리
 
 
@@ -287,6 +287,9 @@ def run_local(command, args):
             return 0 if flow.setup() else 1
         if command == "build":
             flow.run_build()
+            return 0
+        if command == "update":
+            flow.run_update()
             return 0
         start = local_start(flow, ui, command, args)
         if start is None:

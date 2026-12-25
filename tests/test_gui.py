@@ -19,7 +19,7 @@ try:
     from PySide6.QtWidgets import (
         QAbstractItemView, QApplication, QComboBox, QDialog, QLabel, QPushButton, QWidget,
     )
-    from app import gui, gui_dialogs, gui_theme, gui_widgets, i18n, runner, toolchain
+    from app import gui, gui_dialogs, gui_stage, gui_theme, gui_widgets, i18n, runner, toolchain
     from app.ui import Option
 except ImportError:  # PySide6가 없는 Python
     gui = None
@@ -152,7 +152,7 @@ class GuiTest(unittest.TestCase):
         req = request("ask", question="계속 켜 둘까요?", default=False, danger=True)
         box, read = self.window._dialog(req)
         self.assertIsInstance(box, gui_dialogs.MessageDialog)
-        self.assertEqual(box.kind, "danger")  # 연빨강 원의 느낌표
+        self.assertEqual(box.kind, "danger")
         self.assertEqual(box.default_button().text(), gui.t("common.no"))
         self.assertEqual(box.text.objectName(), "messageDanger")  # 빨간 문장
         box.show()
@@ -169,7 +169,7 @@ class GuiTest(unittest.TestCase):
         box.close()
 
     def test_ask_dialog_yes_and_layout(self):
-        """일반 질문은 파랑 물음표, 기본 '예'가 파랑이다. 버튼은 다른 대화상자처럼 오른쪽에 [아니요][예] 순서다."""
+        """일반 질문은 기본 '예'가 파랑이고 포커스를 받는다. 버튼은 다른 대화상자처럼 오른쪽에 [아니요][예] 순서다."""
         req = request("ask", question="진행할까요?", default=True)
         box, read = self.window._dialog(req)
         self.assertEqual(box.kind, "question")
@@ -194,15 +194,15 @@ class GuiTest(unittest.TestCase):
         box.buttons["yes"].click()
         self.assertEqual(read(), (True, False))
 
-    def test_message_icons_are_drawn(self):
-        """아이콘은 종류마다 직접 그린다: info·question 파랑, warning 앰버 원, danger 연빨강 원에 빨간 느낌표."""
-        tk = gui_theme.theme()
-        self.assertFalse(any("blue" in k for k in tk))  # 강조색은 파란색 하나
-        for kind, color in (("info", "accent"), ("question", "accent"), ("warning", "amber"), ("danger", "red_soft")):
-            image = gui_theme.message_pixmap(28, kind).toImage()
-            self.assertEqual(image.pixelColor(14, 24).name(), tk[color].lower(), kind)
-        image = gui_theme.message_pixmap(28, "danger").toImage()
-        self.assertEqual(image.pixelColor(14, 11).name(), tk["red_ink"].lower())  # 느낌표
+    def test_long_answers_are_stacked(self):
+        """버튼 글이 길어 나란히 들어가지 않으면 위아래로 쌓고 '예'를 위에 둔다."""
+        box, _ = self.window._dialog(request("ask", question="시작했나요?", default=True, labels=("화면이 켜지고 삼성 로고가 나왔어요" * 2, "아니요")))
+        box.show()
+        self.app.processEvents()
+        yes, no = box.buttons["yes"], box.buttons["no"]
+        self.assertLess(yes.geometry().bottom(), no.geometry().top())
+        self.assertEqual(yes.width(), no.width())
+        box.close()
 
     def test_options_request_round_trip(self):
         req = request("options", title="옵션", fields=FIELDS)
@@ -275,9 +275,9 @@ class GuiTest(unittest.TestCase):
         self.assertFalse(w.pulse_timer.isActive())
 
     def test_overall_heading_and_progress_bar(self):
-        """머리에는 'N / 5' 배지, 단계 제목, 설명, 오른쪽에 이 단계의 남은 시간. 전체 진행 막대와 퍼센트는 레일 아래에 있다."""
+        """머리에는 'N / 5', 단계 제목, 설명, 오른쪽에 전체 진행률과 이 단계의 남은 시간. 전체 진행 막대는 진행률 글자 옆에 있다."""
         w = self.window
-        self.assertFalse(w.task_card.isHidden())  # 작업 카드는 늘 보인다
+        self.assertTrue(w.task_card.isHidden())  # 작업 카드는 진행 중에만 보인다
         self.assertTrue(w.overall_bar.isVisibleTo(w.main_page))
         w.worker = object()
         w.last_step = None
@@ -443,13 +443,14 @@ class GuiTest(unittest.TestCase):
         w.update_buttons()
 
     def test_one_action_button(self):
-        """버튼은 '초기화', '이전', '다음/멈춤'(쉬면 '다음', 진행 중이면 '멈춤')과 레일의 'ROM 빌드' 메뉴다.
+        """버튼은 '초기화', '이전', '다음/멈춤'(쉬면 '다음', 진행 중이면 '멈춤'), '기록 보기'와 위쪽 탭 셋이다.
         단계 목록은 고를 수 없다(툴팁은 남는다)."""
         w = self.window
         buttons = [b for b in w.main_page.findChildren(QPushButton) if b.isVisibleTo(w.main_page)]
-        self.assertCountEqual(buttons, [w.reset_button, w.back_button, w.action_button, w.menu_button])
+        self.assertCountEqual(buttons, [w.reset_button, w.back_button, w.action_button, w.log_button,
+                                       w.install_button, w.update_button, w.menu_button])
         self.assertEqual(w.action_button.objectName(), "primary")
-        self.assertEqual(w.reset_button.objectName(), "ghostDanger")
+        self.assertEqual(w.reset_button.objectName(), "link")
         self.assertEqual(w.step_list.selectionMode(), QAbstractItemView.NoSelection)
         w.step_list.setCurrentRow(2)
         self.assertEqual(w.step_list.selectedItems(), [])
@@ -685,8 +686,8 @@ class GuiTest(unittest.TestCase):
         w, state = self.state_window({"output_dir": str(out), **(data or {})})
         return w, state, root
 
-    def test_rail_menu_counts_builds(self):
-        """레일 맨 아래 'ROM 빌드' 메뉴의 배지는 만든 빌드 수다. 설치 단계가 도는 동안은 메뉴가 꺼진다."""
+    def test_builds_tab_counts_builds(self):
+        """위쪽 'ROM 빌드' 탭의 숫자는 만든 빌드 수다. 설치 단계가 도는 동안은 메뉴가 꺼진다."""
         w, _, root = self.builds_window(builds=[("oneui-9-6", 6), ("oneui-9-5", 5)])
         self.assertTrue(w.menu_button.isCheckable())
         self.assertFalse(w.menu_button.isChecked())
@@ -694,7 +695,7 @@ class GuiTest(unittest.TestCase):
         self.assertEqual(w.menu_button.count, 2)
         self.assertEqual(w.menu_button.accessibleName(), gui.t("main.builds_menu.count", count=2))
         shutil.rmtree(root / "oneui-9-5")
-        w.refresh_idle()  # 다시 읽으면 배지가 바뀐다
+        w.refresh_idle()  # 다시 읽으면 숫자가 바뀐다
         self.assertEqual(w.menu_button.count, 1)
         w.worker = object()  # 설치 단계 진행 중
         w.update_buttons()
@@ -714,7 +715,7 @@ class GuiTest(unittest.TestCase):
         w.show_builds()
         self.assertIs(w.work_stack.currentWidget(), w.builds_page)
         self.assertTrue(w.menu_button.isChecked())
-        self.assertTrue(w.step_list.itemDelegate().menu)  # 메뉴를 보는 동안 지금 단계의 알약은 그리지 않는다
+        self.assertFalse(w.install_button.isChecked())
         cards = w.build_cards
         self.assertEqual([c.path.name for c in cards], ["oneui-9-6", "oneui-9-5"])
         self.assertEqual(cards[0].tags, [gui.t("main.builds_installed")])
@@ -730,18 +731,19 @@ class GuiTest(unittest.TestCase):
             self.assertEqual(worker.call_args.args[2], "build")
             self.assertTrue(w.building)
             self.assertIs(w.work_stack.currentWidget(), w.work_view)
-            self.assertTrue(w.step_index.isHidden())  # 단계 배지 없이 'ROM 빌드'
+            self.assertTrue(w.step_index.isHidden() and w.step_list.isHidden())  # 단계 표시 없이 'ROM 빌드'
+            self.assertFalse(w.install_button.isEnabled())
             self.assertEqual(w.step_title.text(), gui.core.step_title(gui.core.BUILD))
             self.assertEqual(w.step_sub.text(), gui.t("main.builds_running_sub"))
             self.assertTrue(w.menu_button.isChecked() and w.menu_button.isEnabled())
             self.assertFalse(w.reset_button.isEnabled() or w.back_button.isEnabled() or w.new_build_button.isEnabled())
             self.assertEqual(w.action_button.text(), gui.t("main.stop_button"))
-            # 빌드가 알리는 단계 상태·전체 진행은 설치 단계 화면을 바꾸지 않는다(레일은 쉬는 중 그대로).
+            # 빌드가 알리는 단계 상태·전체 진행은 설치 단계 화면을 바꾸지 않는다(단계 표시는 쉬는 중 그대로).
             w.on_steps({"setup": "running"}, None)
             self.assertEqual(w.step_list.item(0).data(gui_widgets.STATE_ROLE), "next")
             w.on_overall(0.5, 3, 0, 60, 120)
             self.assertEqual(w.step_title.text(), gui.core.step_title(gui.core.BUILD))
-            w.show_install()  # 단계를 눌러도 빌드 화면 그대로
+            w.show_install()  # 빌드하는 동안은 빌드 화면 그대로
             self.assertIs(w.work_stack.currentWidget(), w.work_view)
             self.assertTrue(w.menu_button.isChecked())
             (root / "npay-new").mkdir()
@@ -753,10 +755,10 @@ class GuiTest(unittest.TestCase):
         self.assertIs(w.work_stack.currentWidget(), w.builds_page)
         self.assertEqual(w.menu_button.count, 3)
         self.assertIn(gui.t("main.finished_build"), w.log.toPlainText())
-        w.step_list.clicked.emit(w.step_list.model().index(0, 0))  # 단계를 누르면 설치 화면으로
+        w.install_button.click()  # '설치' 탭을 누르면 설치 화면으로
         self.assertIs(w.work_stack.currentWidget(), w.work_view)
         self.assertFalse(w.menu_button.isChecked())
-        self.assertFalse(w.step_index.isHidden())
+        self.assertFalse(w.step_index.isHidden() or w.step_list.isHidden())
 
     def test_cards_fit_a_narrow_window(self):
         """창의 가장 좁은 폭에서도 카드의 버튼이 잘리지 않고 설명은 줄을 바꿔 다 보인다. 이름은 자리가 모자랄 때만 줄이고 툴팁으로 보인다."""
@@ -811,6 +813,28 @@ class GuiTest(unittest.TestCase):
         w.show_builds()
         self.assertEqual(shown, [])
 
+    def test_update_menu_runs_apart_from_the_steps(self):
+        """'단말 업데이트' 메뉴는 Worker(mode update)를 바로 띄운다. 도는 동안 'ROM 빌드'는 꺼지고, 마치면 설치 화면과 대화상자다."""
+        w, _, _ = self.builds_window(builds=[("oneui-9-5", 5)])
+        self.assertEqual(w.update_button.text(), "단말 업데이트")
+        with mock.patch.object(gui, "Worker") as worker, \
+                mock.patch.object(gui_dialogs.MessageDialog, "exec", return_value=0) as shown:
+            w.update_button.click()
+            self.assertEqual(worker.call_args.args[2], "update")
+            self.assertEqual((w.step_title.text(), w.step_sub.text()), (gui.core.step_title("update"), gui.core.step_detail("update")))
+            w.update_button.click()  # 다시 눌러도 한 번만 돌고 표시가 남는다
+            self.assertEqual(worker.call_count, 1)
+            self.assertTrue(w.update_button.isChecked() and w.update_button.isEnabled() and w.step_index.isHidden())
+            self.assertFalse(w.menu_button.isChecked() or w.menu_button.isEnabled())
+            w.server = None
+            w.show()
+            w.on_finished("done", gui.t("main.finished_update"))
+        self.assertIs(w.work_stack.currentWidget(), w.work_view)
+        self.assertFalse(w.update_button.isChecked() or w.menu_button.isChecked())
+        self.assertTrue(w.update_button.isEnabled() and w.menu_button.isEnabled())
+        self.assertIn(gui.t("main.finished_update"), w.log.toPlainText())
+        self.assertLessEqual(shown.call_count, 2)
+
     def test_start_page_mode_choice(self):
         """시작 화면에서 '단말에 설치'(기본)나 'ROM만 빌드'를 고른다. ROM만 빌드면 'ROM 빌드' 메뉴를 연다."""
         tmp = tempfile.TemporaryDirectory()
@@ -820,9 +844,15 @@ class GuiTest(unittest.TestCase):
         self.addCleanup(setattr, i18n, "SETTINGS", saved)
         w, _ = self.state_window(None)
         page = w.start_page
+        w.resize(w.minimumSize())  # 창을 가장 작게 줄여도 카드의 글이 눌려 겹치지 않는다
+        w.show()
+        QApplication.processEvents()
+        for card_ in page.mode_cards.values():
+            self.assertGreaterEqual(card_.height(), card_.heightForWidth(card_.width()))
+            self.assertLessEqual(card_.label.geometry().bottom(), card_.meta.geometry().top())
         self.assertTrue(page.mode_cards["install"].radio.isChecked())
         self.assertEqual(page.mode_cards["build"].label.text(), "ROM만 빌드")
-        self.assertEqual(page.mode_cards["install"].meta.text(), "백업부터 설치까지 5단계")
+        self.assertEqual(page.mode_cards["install"].meta.text(), "처음이라면 이것을 골라요. 백업부터 설치까지 5단계예요")
         QTest.mouseClick(page.mode_cards["build"], Qt.LeftButton)
         self.assertEqual(page.mode(), "build")
         self.assertFalse(page.mode_cards["install"].radio.isChecked())
@@ -863,6 +893,64 @@ class GuiTest(unittest.TestCase):
             w.reset_button.click()
         self.assertFalse(state.exists())
         self.assertIs(w.stack.currentWidget(), w.start_page)
+
+    def test_stage_follows_the_state(self):
+        """단말 그림은 쉬는 중, 진행, 할 일, 완료, 멈춤을 따라간다. 할 일은 안내문에 나온 물건을 움직이고, 작업이 나아가면 진행으로 돌아간다."""
+        w, _ = self.state_window({"output_dir": "/tmp/out", "next": "dump", "step_setup": "done"})
+        self.assertEqual((w.stage.kind, w.stage.big), ("idle", "2"))
+        with mock.patch.object(gui, "Worker"), mock.patch.object(gui_dialogs.MessageDialog, "exec", return_value=0):
+            w.start("next")
+            self.assertEqual(w.stage.kind, "run")
+            w.on_task_start("읽기", 60, "file")
+            w.on_log("12V 어댑터를 뽑았다 다시 꽂아 주세요.", "notice")
+            self.assertEqual((w.stage.kind, w.stage.action), ("act", "power"))
+            self.assertEqual(w.pulse_timer.isActive(), gui_theme.motion_allowed())
+            w.on_task("읽기", 0.4, 10, 20, "")
+            self.assertEqual((w.stage.kind, w.stage.big, w.stage.level), ("run", "40%", 0.4))
+            w.on_finished("step", "마쳤어요")
+            self.assertEqual((w.stage.kind, w.stage.title.text()), ("done", "마쳤어요"))
+            self.assertFalse(w.pulse_timer.isActive())
+            w.start("next")
+            w.on_finished("stopped", "멈췄어요")
+        self.assertEqual(w.stage.kind, "fail")
+        for kind in gui_stage.KINDS:  # 움직임을 켜도 끄도 그려진다
+            for now in (None, 1.0):
+                w.stage.show_state(kind, "제목", "글", level=0.5, big="50%")
+                w.stage.advance(now)
+                self.assertFalse(w.stage.grab().isNull())
+
+    def test_log_opens_while_running(self):
+        """쉬는 중에는 이 단계에서 하는 일, 진행 중과 멈춘 뒤에는 기록을 보인다. '기록 보기'로 언제든 바꾼다."""
+        w, _ = self.state_window({"output_dir": "/tmp/out", "next": "dump", "step_setup": "done"})
+        self.assertFalse(w.log_open)
+        self.assertEqual("\n".join(label.text() for label in w.about.lines), gui.t("steps.dump.about"))
+        w.log_button.click()
+        self.assertIs(w.detail.currentWidget(), w.log)
+        w.log_button.click()
+        self.assertIsNot(w.detail.currentWidget(), w.log)
+        with mock.patch.object(gui, "Worker"), mock.patch.object(gui_dialogs.MessageDialog, "exec", return_value=0):
+            for status, opened in (("step", False), ("error", True)):
+                w.start("next")
+                self.assertTrue(w.log_open)
+                self.assertFalse(w.task_card.isHidden())
+                w.on_finished(status, "x")
+                self.assertEqual(w.log_open, opened)
+                self.assertTrue(w.task_card.isHidden())
+
+    def test_notice_is_not_cut(self):
+        """창을 가장 작게 줄여도 '지금 할 일'의 글이 다 보인다."""
+        w = self.window
+        w.stack.setCurrentWidget(w.main_page)
+        w.continue_pending = False
+        w.resize(w.minimumSize())
+        w.show()
+        w.task_card.show()
+        w.show_log(True)
+        w.on_log(gui.t("session_pick.fastboot.notice"), "notice")
+        for _ in range(3):
+            QApplication.processEvents()
+        self.assertGreaterEqual(w.notice_text.height(), w.notice_text.heightForWidth(w.notice_text.width()))
+        self.assertTrue(w.notice.rect().contains(w.notice_text.geometry()))
 
     def test_choose_two_line_options(self):
         """줄바꿈이 있는 선택지는 굵은 첫 줄과 흐린 둘째 줄(choiceMeta)로 보인다. 줄 어디를 눌러도 고른다."""
@@ -909,8 +997,9 @@ class GuiTest(unittest.TestCase):
         def light(color):
             parts = [int(color[i:i + 2], 16) / 255 for i in (1, 3, 5)]
             return sum(w * (c / 12.92 if c <= .03928 else ((c + .055) / 1.055) ** 2.4) for w, c in zip((.2126, .7152, .0722), parts))
-        pairs = [(ink, ground, 4.5) for ink in ("ink", "muted") for ground in ("bench", "rail", "panel", "well", "sunken")]
+        pairs = [(ink, ground, 4.5) for ink in ("ink", "muted") for ground in ("bench", "panel", "well", "sunken")]
         pairs += [("ink", "hover", 4.5), ("ink", "accent_soft", 4.5), ("ink", "amber_soft", 4.5), ("ink", "selection", 4.5), ("amber_ink", "amber_soft", 4.5),
+                  *((ink, f"stage_{kind}", 4.5) for ink in ("ink", "muted") for kind in gui_stage.KINDS),
                   ("on_accent", "accent", 3), ("on_red", "red", 3), ("red_ink", "red_soft", 4.5), ("red_ink", "panel", 4.5), ("accent", "bench", 3)]
         pairs += [("accent_ink", ground, 4.5) for ground in ("bench", "well", "panel", "accent_soft")]
         for name, tk in gui_theme.THEMES.items():

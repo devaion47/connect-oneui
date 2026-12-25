@@ -7,7 +7,7 @@ from PySide6.QtWidgets import (
     QListWidget, QListWidgetItem, QRadioButton, QStyle, QStyledItemDelegate, QVBoxLayout, QWidget,
 )
 
-from .gui_theme import TOKENS, message_pixmap
+from .gui_theme import TOKENS
 from .gui_widgets import CheckBox, Combo, dialog_button, make_button, named_label, shorten_temp_paths, wrap_label
 from .i18n import t
 
@@ -31,6 +31,9 @@ class BaseDialog(QDialog):
     def showEvent(self, event):
         """폭이 정해진 뒤 글의 줄바꿈에 맞춰 높이를 다시 잡는다. 처음 높이는 줄바꿈을 몰라 글이 잘리거나 벌어진다."""
         super().showEvent(event)
+        sides = self.layout().contentsMargins()
+        for label in self.findChildren(QLabel, "question"):
+            label.setFixedHeight(label.heightForWidth(self.width() - sides.left() - sides.right()))
         if self.layout().hasHeightForWidth():
             self.resize(self.width(), self.layout().totalHeightForWidth(self.width()))
 
@@ -54,50 +57,32 @@ class BaseDialog(QDialog):
 
 
 class MessageDialog(BaseDialog):
-    """알림과 예/아니요 질문. 제목 줄(아이콘 + 제목), 본문, 버튼 줄. kind는 info, question, warning, danger.
+    """알림과 예/아니요 질문. 제목, 본문, 버튼 줄. kind는 info, question, warning, danger.
     buttons는 [(이름, 문구)]이고, 누른 버튼의 이름이 choice에 남는다(Esc나 닫기는 escape 이름, 없으면 None).
-    danger는 본문이 빨강이고 기본이 아닌 '예'를 빨간 외곽선으로 둔다. 기본 버튼은 파랑(primary)이다."""
+    danger는 본문이 빨강이고 기본이 아닌 '예'가 빨간 면이다. 기본 버튼은 파랑(primary)이다."""
 
-    ICON = 28
-
-    def __init__(self, parent, kind, title, text, buttons, default=None, escape=None, width=480):
+    def __init__(self, parent, kind, title, text, buttons, default=None, escape=None, width=440):
         super().__init__(parent, title, width)
         self.kind, self.choice, self.escape = kind, None, escape
-        head = self._add_head(parent, title)
+        self.title = wrap_label(title, "question")
+        self.layout_.addWidget(self.title)
         self.text = wrap_label(text, "messageDanger" if kind == "danger" else "message")
-        self.text.setContentsMargins(self.ICON + 12, 0, 0, 0)  # 본문은 제목 글자와 줄을 맞춘다
         self.text.setVisible(bool(text))
         self.layout_.addWidget(self.text)
         self.setAccessibleName(title)
         self.setAccessibleDescription(shorten_temp_paths(text))
-        self._add_choice_buttons(buttons, default or buttons[0][0])
         # 폭을 고정하고 줄바꿈 라벨의 높이를 그 폭으로 미리 잰다. 재지 않으면 Qt가 좁은 폭으로 재서 위아래가 뜬다.
         self.setFixedWidth(width)
         inner = width - self.layout_.contentsMargins().left() - self.layout_.contentsMargins().right()
-        for label, room in ((self.title, inner - self.ICON - head.spacing()), (self.text, inner)):
+        self._add_choice_buttons(buttons, default or buttons[0][0], inner)
+        for label in (self.title, self.text):
             label.ensurePolished()
-            label.setFixedHeight(label.heightForWidth(room))
+            label.setFixedHeight(label.heightForWidth(inner))
 
-    def _add_head(self, parent, title):
-        """제목 줄: 종류 아이콘과 제목."""
-        head = QHBoxLayout()
-        head.setSpacing(12)
-        self.icon = QLabel()
-        ratio = parent.devicePixelRatioF() if parent is not None else 1.0
-        self.icon.setPixmap(message_pixmap(self.ICON, self.kind, ratio or 1.0))
-        self.icon.setFixedSize(self.ICON, self.ICON)
-        head.addWidget(self.icon, 0, Qt.AlignVCenter)
-        self.title = wrap_label(title, "question")
-        head.addWidget(self.title, 1, Qt.AlignVCenter)
-        self.layout_.addLayout(head)
-        return head
-
-    def _add_choice_buttons(self, buttons, default):
-        """버튼 줄. buttons 순서대로 폭을 똑같이 나눈다(운영체제마다 순서가 바뀌지 않게 직접 놓는다).
-        기본 버튼이 포커스와 Enter를 받는다. danger면 '예'(진행하기)가 빨간 면이고 기본(아니요)은 회색 면,
-        아니면 기본 버튼이 파랑(primary)이다."""
-        row = QHBoxLayout()
-        row.setSpacing(8)
+    def _add_choice_buttons(self, buttons, default, inner):
+        """버튼 줄. buttons 순서대로 폭을 똑같이 나눈다(운영체제마다 순서가 바뀌지 않게 직접 놓는다). 글이 길어 들어가지 않으면
+        세로로 쌓고 마지막 것(예)을 위에 둔다. 기본 버튼이 포커스와 Enter를 받는다. danger면 '예'(진행하기)가 빨간 면이고
+        기본(아니요)은 회색 면, 아니면 기본 버튼이 파랑(primary)이다."""
         self.buttons = {}
         for name, label in buttons:
             button = dialog_button(make_button(label))
@@ -108,11 +93,20 @@ class MessageDialog(BaseDialog):
             elif name == default and self.kind != "danger":
                 button.setObjectName("primary")
             self.buttons[name] = button
+        placed = list(self.buttons.values())
+        room = (inner - 8 * (len(placed) - 1)) // len(placed)
+        stacked = any(b.fontMetrics().horizontalAdvance(b.text()) + 44 > room for b in placed)
+        row = QVBoxLayout() if stacked else QHBoxLayout()
+        row.setSpacing(8)
+        for button in reversed(placed) if stacked else placed:
             row.addWidget(button)
         self.buttons[default].setDefault(True)
-        self.buttons[default].setFocus()
-        self.layout_.addSpacing(8)
+        self.layout_.addSpacing(12)
         self.layout_.addLayout(row)
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        self.default_button().setFocus()  # 창에 놓이기 전에 두면 첫 버튼이 포커스를 가져간다
 
     def default_button(self):
         return next(b for b in self.buttons.values() if b.isDefault())

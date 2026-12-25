@@ -1,14 +1,23 @@
 {
-  "steps.backup.detail": "순정 A 슬롯 복구 파일과 백업 zip",
+  "steps.backup.about": "순정으로 되돌릴 때 쓸 파일을 만들고 zip 하나로 묶어 확인해요.\n단말에는 쓰지 않아요.\n끝나면 zip을 다른 디스크에도 복사해 두세요.",
+  "steps.backup.detail": "순정으로 되돌릴 때 쓸 백업 zip을 만들어요",
   "steps.backup.title": "순정 백업",
+  "steps.build.about": "삼성 펌웨어 zip에서 One UI를 꺼내 이 단말에 맞게 고쳐요.\n단말은 필요 없어요.\n만든 이미지는 '설치'의 5단계에서 골라 써요.",
   "steps.build.detail": "삼성 펌웨어 zip으로 system.img를 만들어요",
   "steps.build.title": "ROM 빌드",
-  "steps.dump.detail": "BROM으로 eMMC 전체를 읽어 둬요 (약 80분, 읽기 전용)",
+  "steps.dump.about": "단말의 저장장치를 통째로 읽어 컴퓨터에 저장해요. 단말에는 아무것도 쓰지 않아요.\n안내가 나오면 USB는 꽂아 둔 채 12V 어댑터만 뽑았다가 3초 뒤 다시 꽂아요.\n읽는 동안에는 케이블과 어댑터를 건드리지 마세요.",
+  "steps.dump.detail": "단말의 저장장치 전체를 읽어 둬요 (약 80분, 읽기 전용)",
   "steps.dump.title": "언락 전 백업",
-  "steps.install.detail": "A 슬롯에 기록하고 재부팅해요",
+  "steps.install.about": "삼성 펌웨어 zip으로 One UI 이미지를 만들어요. 미리 만들어 둔 빌드가 있으면 그것을 골라요.\n이미지를 단말에 쓰고 다시 켜요. 쓰기 전에 진행할지 물어요.\n'새로 설치'는 데이터를 지우고, '업데이트'는 앱과 데이터를 그대로 둬요.",
+  "steps.install.detail": "One UI 9를 단말에 쓰고 다시 켜요",
   "steps.install.title": "ROM 설치",
+  "steps.setup.about": "adb와 fastboot, 백업과 언락에 쓰는 프로그램을 받아요.\nWindows에서는 USB 드라이버를 설치하느라 관리자 승인 창이 떠요. '예'를 눌러 주세요.\n단말은 아직 연결하지 않아도 돼요.",
   "steps.setup.detail": "adb·fastboot, Python 환경, 운영체제 구성요소",
   "steps.setup.title": "의존성 설치",
-  "steps.unlock.detail": "seccfg를 언락하고 bootloader에서 확인해요",
-  "steps.unlock.title": "부트로더 언락"
+  "steps.unlock.about": "부트로더의 잠금을 풀어 다른 시스템을 쓸 수 있게 해요. 단말에 쓰는 첫 단계예요.\n쓰기 전에 앞 단계의 백업이 이 단말의 것인지 확인하고, 진행할지 물어요.\n언락한 뒤에는 단말에 있던 데이터와 결제 기능을 쓸 수 없어요.",
+  "steps.unlock.detail": "부트로더의 잠금을 풀고, 풀렸는지 확인해요",
+  "steps.unlock.title": "부트로더 언락",
+  "steps.update.about": "이 버전의 이미지가 없으면 삼성 펌웨어 zip으로 만들어요.\n설치할 때 받은 백업으로 이 단말이 맞는지 확인해요.\n시스템만 새 버전으로 바꿔요. 앱과 데이터는 그대로예요.",
+  "steps.update.detail": "앱과 데이터는 그대로 두고 새 버전으로 바꿔요",
+  "steps.update.title": "단말 업데이트"
 }

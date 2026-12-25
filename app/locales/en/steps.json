@@ -1,14 +1,23 @@
 {
-  "steps.backup.detail": "Stock slot A recovery files and the backup zip",
+  "steps.backup.about": "Makes the files needed to go back to stock, then packs and checks them in one zip.\nNothing is written to the terminal.\nWhen it finishes, copy the zip to another disk too.",
+  "steps.backup.detail": "Make the backup zip for going back to stock",
   "steps.backup.title": "Stock backup",
+  "steps.build.about": "Takes One UI out of the Samsung firmware zip and adapts it to this terminal.\nYou don't need the terminal.\nChoose the finished image in step 5 of Install.",
   "steps.build.detail": "Makes system.img from the Samsung firmware zip",
   "steps.build.title": "Build ROM",
-  "steps.dump.detail": "Read the whole eMMC over BROM (about 80 min, read-only)",
+  "steps.dump.about": "Reads the terminal's whole storage and saves it on this computer. Nothing is written to the terminal.\nWhen asked, leave USB connected, unplug only the 12 V adapter, and plug it back in after 3 seconds.\nDo not touch the cable or the adapter while it reads.",
+  "steps.dump.detail": "Read the terminal's whole storage (about 80 min, read-only)",
   "steps.dump.title": "Pre-unlock backup",
-  "steps.install.detail": "Write slot A and reboot",
+  "steps.install.about": "Makes the One UI image from the Samsung firmware zip, or uses a build you already made.\nWrites the image to the terminal and restarts it. It asks before writing.\nA new install erases the data. An update keeps your apps and data.",
+  "steps.install.detail": "Write One UI 9 to the terminal and restart it",
   "steps.install.title": "Install ROM",
+  "steps.setup.about": "Downloads adb, fastboot, and the programs for the backup and the unlock.\nOn Windows it installs a USB driver, so an administrator prompt appears. Choose Yes.\nYou don't need to connect the terminal yet.",
   "steps.setup.detail": "adb and fastboot, Python environment, OS components",
   "steps.setup.title": "Dependencies",
-  "steps.unlock.detail": "Unlock seccfg and confirm it in the bootloader",
-  "steps.unlock.title": "Bootloader unlock"
+  "steps.unlock.about": "Unlocks the bootloader so another system can run. This is the first step that writes to the terminal.\nBefore writing, it checks that the backup belongs to this terminal and asks you to confirm.\nAfter unlocking, the data on the terminal and the payment features can no longer be used.",
+  "steps.unlock.detail": "Unlock the bootloader and check that it is unlocked",
+  "steps.unlock.title": "Bootloader unlock",
+  "steps.update.about": "If there is no image for this version, makes one from the Samsung firmware zip.\nUses the backup from the first install to check that this is the right terminal.\nReplaces only the system. Your apps and data stay.",
+  "steps.update.detail": "Moves to the new version and keeps apps and data",
+  "steps.update.title": "Update device"
 }

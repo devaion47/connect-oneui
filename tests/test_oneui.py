@@ -154,7 +154,7 @@ class TextTest(unittest.TestCase):
         """고치는 바이트는 길이가 같고 서로 겹치지 않는다. 명령은 4바이트에 맞는다."""
         code = {id(rows) for rows in (oneui.VIBRATOR, oneui.KEYSTORE)} | {id(oneui.NATIVE[path]) for path in oneui.ABSENT}
         tables = [(rows, 4 if id(rows) in code else 1) for rows in oneui.NATIVE.values()]
-        for rows, unit in (*tables, (oneui.PERMISSIVE, 4), (oneui.HEALTH, 2), (oneui.ON_IMAGE, 1), (oneui.CORNER, 1)):
+        for rows, unit in (*tables, (oneui.PERMISSIVE, 4), (oneui.HEALTH, 2), (oneui.P2P_MAC, 2), (oneui.ON_IMAGE, 1), (oneui.CORNER, 1)):
             end = 0
             for offset, old, new in sorted(oneui.byte_edits(rows)):
                 self.assertEqual((len(old) % unit, offset % unit, len(old)), (0, 0, len(new)))
@@ -203,6 +203,16 @@ class TextTest(unittest.TestCase):
         skip = {at: new for at, _old, new in oneui.byte_edits(oneui.HEALTH)}[0x239A50]
         self.assertEqual(struct.unpack("<HhH", skip), (0x0029, 0x1D, 0))  # goto/16 +0x1d(서비스 다음 줄); nop
         self.assertTrue(any("DR-daemon" in old and "disabled" in new for _path, old, new in oneui.TEXTS))
+
+    def test_quick_share_reads_the_real_address(self):
+        """퀵 셰어가 알리는 주소는 p2p0의 진짜 주소다. 새 코드의 갈림길은 모두 함수 안의 명령에 닿는다."""
+        rows = {at: (old, new) for at, old, new in oneui.byte_edits(oneui.P2P_MAC)}
+        code = struct.unpack("<24H", rows[0x26B038][1])
+        branches = {at + struct.unpack("<h", struct.pack("<H", code[at + 1]))[0] for at in (0x06, 0x0C, 0x10)}
+        self.assertEqual((branches, code[0x17]), ({0x17}, 0x000E))  # return-void
+        self.assertEqual((code[0x14] & 0xFF, 0x14 + (code[0x14] >> 8)), (0x28, 0x48))  # goto 저장하는 자리(MacAddress.fromBytes)
+        for at in (0x269F32, 0x26AA5A):  # 예전 값을 돌려주는 갈림길과, 예외를 받는 곳이 없는 부팅 때의 호출
+            self.assertEqual(rows[at][1], bytes(len(rows[at][0])))
 
     def test_audio_mixes_as_much_as_the_hal_takes(self):
         """한 번에 섞는 양을 HAL이 받는 양(48kHz에서 256프레임)으로 맞춘다. 섞는 양은 HAL 양의 배수 중 이 시간을 넘는 가장 작은 것이다."""
@@ -665,11 +675,14 @@ class AdaptTest(unittest.TestCase):
             **{path: f"<before/>{old}<after/>".encode() for path, old, _new in oneui.TEXTS},
             oneui.SERVICES: self.jar,
             oneui.SERVICES + ".prof": make_profile(crc, crc),
+            oneui.SEMWIFI: self.jar,
+            oneui.SEMWIFI + ".prof": make_profile(crc),
         }
         for name, value in {"NATIVE": {"/system/bin/native": [(5000, b"OLD!".hex(), b"NEW!".hex())],
                                        "/system/bin/init": [(15, b"size".hex(), b"SIZE".hex())]},
                             "PERMISSIVE": [(5, b"enforcing".hex(), b"logs only".hex())], "ON_IMAGE": [(0, b"init".hex(), b"INIT".hex())],
                             "HEALTH": [(self.at, b"health".hex(), b"HEALTH".hex())],
+                            "P2P_MAC": [(self.at, b"health".hex(), b"wifi11".hex())],
                             "CORNER": [(apk.getvalue().index(b"off"), b"off".hex(), b"on!".hex())],
                             "CORNER_IMAGES": (b"res/corner.xml",), "CORNER_SIZE": (3 + 2 * 8, "01101000", "01101001")}.items():
             patcher = mock.patch.object(oneui, name, value)
@@ -722,12 +735,12 @@ class AdaptTest(unittest.TestCase):
         self.assertEqual((stats["/system/bin/native"]["mode"], stats["/system/bin/native"]["gid"],
                           stats["/system/bin/native"]["context"]), (0o755, 2000, b"u:object_r:some_exec:s0\0"))
         self.assertNotIn(b"bootchecker", files[oneui.BOOTCHECKER])
-        with zipfile.ZipFile(io.BytesIO(files[oneui.SERVICES])) as z:
-            dex = z.read("classes.dex")  # zip의 CRC도 여기서 확인된다
-        self.assertIn(b"HEALTH code", dex)
-        self.assertEqual(checks_match(dex), [True, True])
-        crc = zlib.crc32(dex)
-        self.assertEqual(files[oneui.SERVICES + ".prof"], make_profile(crc, crc))
+        for path, code, count in ((oneui.SERVICES, b"HEALTH code", 2), (oneui.SEMWIFI, b"wifi11 code", 1)):
+            with zipfile.ZipFile(io.BytesIO(files[path])) as z:
+                dex = z.read("classes.dex")  # zip의 CRC도 여기서 확인된다
+            self.assertIn(code, dex)
+            self.assertEqual(checks_match(dex), [True, True])
+            self.assertEqual(files[path + ".prof"], make_profile(*[zlib.crc32(dex)] * count))
 
     def test_init_has_extra_changes_only_when_asked(self):
         """늘 고치는 것에 진단용과 무선 업데이트용을 더할 수 있다. 함께 켜면 모두 들어가야 한다."""
@@ -739,7 +752,7 @@ class AdaptTest(unittest.TestCase):
 
     def test_other_firmware_is_refused(self):
         """바이트, 정책, 프로필이 아는 것과 다르면 멈춘다."""
-        for path, data in (("/system/bin/native", b"\0" * 9000), (oneui.SERVICES, make_jar(make_dex(b"another version"))),
+        for path, data in (("/system/bin/native", b"\0" * 9000), *((path, make_jar(make_dex(b"another version"))) for path in (oneui.SERVICES, oneui.SEMWIFI)),
                            (oneui.SERVICES + ".prof", make_profile(1)), (oneui.BOOTCHECKER, b"on boot\n    setprop a 1\n"),
                            (oneui.SYSTEMUI, self.files[oneui.SYSTEMUI].replace(b"off", b"yes")),
                            *((path, b"<before/><after/>") for path, _old, _new in oneui.TEXTS),

@@ -1,0 +1,8 @@
+{
+  "update.ask": "Updates a device that already runs One UI 9 from this tool, over USB. Apps and data stay.\n\nYou need the stock backup from the first install and the Samsung firmware zip. The image is built first, then you are told when to connect the device. Start?",
+  "update.installed": "Yes, it is",
+  "update.not_oneui": "Nothing was updated and nothing was written to the device. For a first install, choose 'Fresh install' in step 5, Install ROM.",
+  "update.reuse": "Using the build already made for this version: {path}",
+  "update.start": "Start",
+  "update.unknown": "This computer has no record of installing One UI 9 on this device. If the device runs stock or another ROM such as LineageOS, it will not start after an update. Is One UI 9 installed on the device?"
+}

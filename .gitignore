@@ -4,3 +4,4 @@
 __pycache__/
 *.pyc
 /archived/
+.DS_Store

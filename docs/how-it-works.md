@@ -45,6 +45,7 @@
 work/mtk-venv/bin/python -m app.cli           # 멈춘 곳부터 이어서
 work/mtk-venv/bin/python -m app.cli status    # 지금 상태
 work/mtk-venv/bin/python -m app.cli build     # 이미지 만들기
+work/mtk-venv/bin/python -m app.cli update    # USB로 업데이트(데이터는 그대로)
 work/mtk-venv/bin/python -m app.cli help      # 모든 명령
 ```
 

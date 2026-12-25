@@ -1,11 +1,13 @@
 {
   "start.folder": "Folder for builds and backups",
   "start.language": "Language",
-  "start.lead": "Puts Samsung One UI 9 on the payment terminal.\nYou bring the Samsung firmware zip.",
+  "start.lead": "You need to download the Samsung firmware zip yourself.",
   "start.mode": "What would you like to do?",
-  "start.mode_build": "Build the ROM only\nMakes system.img without the device",
-  "start.mode_install": "Install on a device\n5 steps, from backup to install",
+  "start.mode_build": "Build the ROM only\nMakes the image ahead of time, without a terminal",
+  "start.mode_install": "Install on a terminal\nChoose this the first time. 5 steps from backup to install",
+  "start.mode_update": "Update a terminal\nIt already runs One UI 9. Your apps and data stay",
   "start.start_button": "Start",
+  "start.title": "Put One UI 9 on your payment terminal",
   "start.tools": "Tools and downloads folder",
   "start.tools_env": "Using the folder set by the NPAY_TEMP environment variable.",
   "start.tools_help": "Holds tools such as adb and images being built (about 20 GB). The default is the OS temp folder. If you change it, the tools are downloaded again."

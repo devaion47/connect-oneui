@@ -31,6 +31,23 @@ elif [ "$ADB_SET" = 0 ]; then
 fi
 settings put global npay_adb_build "$NPAY_BUILD"
 
+# Quick Share, Smart View and calendar sync need these permissions. The system grants them on a fresh
+# install, but builds up to 202612241519 left these apps out, and after an update that keeps the data they
+# start without some of them. Once per build; pm refuses what an app does not ask for or already has fixed.
+if [ "$(settings get global npay_grants_build)" != "$NPAY_BUILD" ]; then
+    grant() {
+        app=$1; shift
+        for name in "$@"; do pm grant "$app" "android.permission.$name" >/dev/null 2>&1; done
+    }
+    grant com.samsung.android.aware.service ACCESS_FINE_LOCATION ACCESS_BACKGROUND_LOCATION NEARBY_WIFI_DEVICES \
+        ACCESS_LOCAL_NETWORK READ_CONTACTS READ_MEDIA_IMAGES READ_MEDIA_AUDIO READ_MEDIA_VIDEO ACCESS_MEDIA_LOCATION \
+        POST_NOTIFICATIONS
+    grant com.samsung.android.allshare.service.mediashare ACCESS_FINE_LOCATION ACCESS_BACKGROUND_LOCATION \
+        NEARBY_WIFI_DEVICES
+    grant com.google.android.syncadapters.calendar READ_CALENDAR WRITE_CALENDAR
+    settings put global npay_grants_build "$NPAY_BUILD"
+fi
+
 # Hardware test app. It is installed as a normal app, once per build, so the
 # user can uninstall it and it stays uninstalled until a new build. -g grants its runtime permissions.
 # A newer copy the user installed (same signing key) is kept: pm refuses the downgrade.

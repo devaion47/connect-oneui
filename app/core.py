@@ -35,12 +35,14 @@ STEP_NAMES = ["setup", "dump", "unlock", "backup", "install"]
 # ROM 빌드는 설치 단계가 아니라 따로 하는 작업이다(창의 'ROM 빌드' 메뉴, app.cli build).
 # 설치 단계에서 만든 빌드 중 하나를 고르고, 없으면 그 자리에서 만든다. 제목은 steps.<이름>.*를 쓴다.
 BUILD = "build"
+# 이미 One UI 9를 쓰는 단말을 USB로 업데이트하는 일(창의 '단말 업데이트' 메뉴, app.cli update). 이것도 단계가 아니다.
+UPDATE = "update"
 DOWNLOADS = Path.home() / "Downloads"
 FIRMWARE_PARTS = ("AP_X133DXU5CZK3_", "CSC_KOO_X133KOO5CZK3_")  # import_firmware.ARCHIVES와 같다
 FIRMWARE_NAME = "SM-X133 KOO X133DXU5CZK3"  # 찾을 때 쓰는 모델, 지역, 버전
 FIRMWARE_POLL = 2  # 다운로드 폴더를 다시 보는 간격(초)
 FIRMWARE_BYTES = 4 << 30  # 이보다 작은 zip은 열어 보지 않는다
-JOBS = {BUILD: 240}  # {이름: 예상 초}. 창 오른쪽 위의 남은 시간에 쓴다
+JOBS = {BUILD: 240, UPDATE: 900}  # {이름: 예상 초}. 창 오른쪽 위의 남은 시간에 쓴다
 # 제목은 언어가 바뀔 수 있어 키로 둔다. 화면은 step_title()·step_detail()로 읽는다.
 STEPS = [(name, f"steps.{name}.title") for name in STEP_NAMES]
 BROM_FILES = ["seccfg-before.bin", "stock-vbmeta_a.bin", "emmc_boot1.bin", "emmc_boot2.bin", "emmc_user_full.bin"]
@@ -744,13 +746,50 @@ class Flow(Runner, SetupTools):
             self.ui.say(t("install.boot_log.done", path=folder))
         self.state.delete("boot_log")
 
-    def step_install(self):
+    def pick_backup(self):
+        """설치에 쓸 순정 백업을 고른다. 쓰기 전에 단말을 확인하고 되돌릴 때도 쓰므로 다 있어야 한다."""
         self.pick_session()
-        s = self.session
-        if not has_all(s, BROM_FILES + STOCK_FILES + ["SHA256SUMS"]):
+        if not has_all(self.session, BROM_FILES + STOCK_FILES + ["SHA256SUMS"]):
             raise Abort(t("install.need_backup"))
+
+    def step_install(self):
+        self.pick_backup()
         self.take_boot_log()
-        action = self.ask_install_action()
+        self.write_rom(self.ask_install_action())
+
+    def pick_update(self):
+        """업데이트에 쓸 이 도구 버전의 빌드. 만들어 둔 것이 있으면 그것을 쓰고, 없으면 펌웨어 zip으로 만든다."""
+        ota = self.prebuilt()["ota"]
+        for path, manifest, _when in archive.releases(self.out_root()):
+            if (manifest.get("ota") or {}).get("version") == ota["version"]:
+                self.check_new_version(ota)
+                self.ui.say(t("update.reuse", path=self.rel(path)))
+                self.release = path
+                self.state.set("release", str(path))
+                return
+        self.build_rom()
+
+    def run_update(self):
+        """'단말 업데이트' 메뉴(app.cli update): 필요한 도구를 확인하고, 이 버전의 이미지를 만들어 데이터를 둔 채 쓴다.
+        체크포인트의 단계는 건드리지 않는다. 단말에 쓰기 직전의 확인은 설치 단계와 같다."""
+        self.run_start = time.monotonic()
+        self.ask_output_dir()
+        self.report_steps()
+        self.ui.heading(t("build.heading", title=step_title(UPDATE), detail=step_detail(UPDATE)))
+        if not self.ui.ask(t("update.ask"), True, labels=(t("update.start"), t("common.stop"))):
+            raise Cancelled()
+        self.step_setup()
+        self.pick_backup()
+        # 이 컴퓨터로 설치한 기록이 없으면 다른 ROM일 수 있다. 데이터를 둔 채 바꾸면 켜지지 않으므로 먼저 묻는다
+        if not (self.state.get("installed_release") or (self.session / "installed.json").is_file()) \
+                and not self.ui.ask(t("update.unknown"), False, danger=True, labels=(t("update.installed"), t("common.no"))):
+            raise Abort(t("update.not_oneui"))
+        self.pick_update()
+        self.write_rom("update")
+
+    def write_rom(self, action):
+        """단말을 bootloader로 들여 백업·이미지와 대조하고, 확인을 받은 뒤 쓴다. action은 update, install, restore."""
+        s = self.session
         if from_other_rom(s):
             self.ui.warn(t("install.restore.other_rom" if action == "restore" else "backup.other_rom"))
         self.ensure_bootloader()

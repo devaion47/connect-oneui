@@ -361,6 +361,63 @@ class FlowTest(unittest.TestCase):
         self.assertEqual(built, [1])
         self.assertEqual(flow.next_step(), "backup")
 
+    def update_flow(self, answers=(), record=True, build=None):
+        """'단말 업데이트'를 돌리는 흐름과 한 일의 목록. 이 도구의 버전은 5다. build는 만들어 둔 빌드의 버전이다."""
+        self.state.write_text(json.dumps({"next": "finished", "output_dir": str(self.dir / "output")}))
+        prebuilt = self.dir / "prebuilt.json"
+        prebuilt.write_text(json.dumps({"ota": {"version": 5, "server": "https://example.com/u/"}}), encoding="utf-8")
+        patch = mock.patch.object(core, "PREBUILT", prebuilt)
+        patch.start()
+        self.addCleanup(patch.stop)
+        session = self.dir / "session"
+        session.mkdir(exist_ok=True)
+        for name in core.BROM_FILES + core.STOCK_FILES + ["SHA256SUMS"] + ["installed.json"] * record:
+            (session / name).write_bytes(b"{}")
+        if build:
+            self.make_release(f"made{build}", {"ota": {"version": build}, "options": {}})
+        flow, done = self.flow(answers), []
+        flow.session, flow.serial = session, "SER"
+        flow.newest_version = lambda ota: 0
+        flow.step_setup = lambda: done.append("setup")
+        flow.ensure_bootloader = lambda: done.append("connect")
+        flow.probe_device = dict
+
+        def build_rom():
+            done.append("build")
+            flow.release = self.dir / "new"
+        flow.build_rom = build_rom
+        flow.confirm_write = lambda expected, detail: expected
+        flow.script = lambda name, *args, **kw: done.append((args[0], args[args.index("--confirm") + 1] if "--confirm" in args else None)) or (0, "")
+        return flow, done
+
+    def test_update_builds_then_keeps_the_data(self):
+        """이미지를 먼저 만들고 단말을 연결해 데이터를 둔 채 쓴다. 체크포인트의 단계는 바꾸지 않는다."""
+        written = ["connect", ("preflight", None), ("update", "KEEP-USERDATA:SER")]
+        for build, made in ((None, ["build"]), (4, ["build"]), (5, [])):  # 이 버전으로 만들어 둔 빌드만 다시 쓴다
+            with self.subTest(build=build):
+                flow, done = self.update_flow(build=build)
+                flow.run_update()
+                self.assertEqual(done, ["setup", *made, *written])
+                self.assertEqual((flow.next_step(), flow.state.get("installed_release")), ("finished", str(flow.release)))
+
+    def test_update_stops_before_the_device_when_it_may_not_be_one_ui(self):
+        flow, done = self.update_flow(record=False)  # 설치한 기록이 없다: 기본 답은 아니요
+        with self.assertRaisesRegex(Abort, "새로 설치"):
+            flow.run_update()
+        self.assertEqual(done, ["setup"])
+        flow, done = self.update_flow([True, True], record=False)
+        flow.run_update()
+        self.assertEqual(done[-1], ("update", "KEEP-USERDATA:SER"))
+        flow, done = self.update_flow([False])
+        with self.assertRaises(Cancelled):
+            flow.run_update()
+        self.assertEqual(done, [])
+        flow, done = self.update_flow()
+        (flow.session / "stock-system_a.img").unlink()  # 백업이 모자라면 단말을 건드리지 않는다
+        with self.assertRaises(Abort):
+            flow.run_update()
+        self.assertEqual(done, ["setup"])
+
     def install_flow(self, options, answers, codes=()):
         """빌드 하나를 설치하는 흐름과 부른 명령의 목록. codes는 부팅 기록 읽기의 종료 값이다."""
         name = f"build{len(list((self.dir / 'output').rglob('manifest.json')))}"

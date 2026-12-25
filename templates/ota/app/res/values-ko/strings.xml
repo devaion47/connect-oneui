@@ -2,7 +2,6 @@
 <resources>
     <string name="app_name">소프트웨어 업데이트</string>
     <string name="keywords">시스템 업데이트, 펌웨어, 새 버전, 업그레이드, 최신 버전</string>
-    <string name="back">뒤로</string>
 
     <string name="unknown">새 버전이 있는지 확인해 보세요</string>
     <string name="checking">업데이트를 확인하고 있어요</string>

@@ -45,6 +45,7 @@ You can do the same things from a command line instead of the window. If the win
 work/mtk-venv/bin/python -m app.cli           # continue where it stopped
 work/mtk-venv/bin/python -m app.cli status    # current state
 work/mtk-venv/bin/python -m app.cli build     # make an image
+work/mtk-venv/bin/python -m app.cli update    # update over USB, keeping data
 work/mtk-venv/bin/python -m app.cli help      # all commands
 ```
 

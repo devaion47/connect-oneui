@@ -11,27 +11,34 @@ from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QColor, QFont, QFontDatabase, QGuiApplication, QIcon, QPainter, QPainterPath, QPalette, QPen, QPixmap
 from PySide6.QtWidgets import QStyleFactory
 
-# 색 토큰. 컴포넌트는 hex를 직접 쓰지 않고 이 이름만 쓴다. 토스 디자인 시스템(TDS)의 방식을 따른다: 흰 바탕, 선 대신 옅은 회색 면,
-# 파랑 하나로 강조, 크고 굵은 제목, 크게 둥근 모서리. 토스의 로고와 전용 글꼴은 쓰지 않는다. 주황은 '지금 할 일', 빨강은 멈춤·위험·실패에만 쓴다.
+# 색 토큰. 컴포넌트는 hex를 직접 쓰지 않고 이 이름만 쓴다. 토스 디자인 시스템(TDS)의 공개 문서에 있는 색과 글자 크기를 따른다: 흰 바탕, 옅은 회색 면,
+# 파랑 하나로 강조, 주황은 사람이 할 일, 초록은 완료, 빨강은 실패와 위험. 문서에 어두운 테마의 값은 없어 그쪽은 같은 계열로 정했다.
+# 토스의 로고, 그림, 전용 글꼴은 쓰지 않는다. stage_*는 단말 그림의 바탕, led_*는 그 그림에서 빛나는 색이다(gui_stage).
 # 글자 대비는 바탕 위 4.5:1 이상이다. 그래서 글자에는 면보다 진한 accent_ink·red_ink를 쓴다. 파란 버튼의 흰 글자만 TDS의 색을 그대로 따른다(3.7:1, 굵은 글자).
 THEMES = {
     "light": {
-        "bench": "#FFFFFF", "rail": "#F9FAFB", "panel": "#FFFFFF", "well": "#F9FAFB", "sunken": "#F2F4F6",
-        "ink": "#191F28", "muted": "#5F6B7A", "faint": "#B0B8C1",
+        "bench": "#FFFFFF", "panel": "#FFFFFF", "well": "#F9FAFB", "sunken": "#F2F4F6",
+        "ink": "#191F28", "muted": "#4E5968", "faint": "#B0B8C1",
         "rule": "#E5E8EB", "edge": "#8B95A1", "hover": "#E5E8EB", "raised": "#FFFFFF",
-        "accent": "#3182F6", "accent_hover": "#2272EB", "accent_pressed": "#1B64DA", "on_accent": "#FFFFFF",
-        "accent_ink": "#1B64DA", "accent_ring": "#1957C2", "accent_soft": "#E8F3FF", "accent_line": "#90C2FF", "selection": "#C9E2FF",
-        "amber": "#FE9800", "amber_soft": "#FFF3E0", "amber_ink": "#A64500",
+        "accent": "#3182F6", "accent_hover": "#2272EB", "accent_pressed": "#1B64DA", "accent_ring": "#1957C2", "on_accent": "#FFFFFF",
+        "accent_ink": "#1B64DA", "accent_soft": "#E8F3FF", "accent_line": "#90C2FF", "selection": "#C9E2FF",
+        "amber_soft": "#FFF3E0", "amber_ink": "#A64500",
         "red": "#E42939", "red_ink": "#D22030", "red_soft": "#FFEEEE", "on_red": "#FFFFFF",
+        "stage_idle": "#F2F4F6", "stage_run": "#E8F3FF", "stage_act": "#FFF3E0", "stage_done": "#F0FAF6", "stage_fail": "#FFEEEE",
+        "led_idle": "#8B95A1", "led_run": "#3182F6", "led_act": "#FFA927", "led_done": "#15C47E", "led_fail": "#F66570",
+        "stage_cord": "#B0B8C1",
     },
     "dark": {
-        "bench": "#17171C", "rail": "#101013", "panel": "#202027", "well": "#101013", "sunken": "#2C2C35",
-        "ink": "#ECECEE", "muted": "#A6A6AE", "faint": "#62626D",
-        "rule": "#2C2C35", "edge": "#7E7E87", "hover": "#3C3C47", "raised": "#4D4D59",
-        "accent": "#3485FA", "accent_hover": "#4593FC", "accent_pressed": "#2272EB", "on_accent": "#FFFFFF",
-        "accent_ink": "#64A8FF", "accent_ring": "#C9E2FF", "accent_soft": "#1C2B42", "accent_line": "#2F5B99", "selection": "#26466F",
-        "amber": "#FFA927", "amber_soft": "#33281A", "amber_ink": "#FFC259",
+        "bench": "#17171C", "panel": "#202027", "well": "#1D1D22", "sunken": "#2C2C35",
+        "ink": "#ECECEE", "muted": "#B4B4BB", "faint": "#62626D",
+        "rule": "#33333D", "edge": "#7E7E87", "hover": "#3C3C47", "raised": "#4D4D59",
+        "accent": "#3485FA", "accent_hover": "#4593FC", "accent_pressed": "#2272EB", "accent_ring": "#C9E2FF", "on_accent": "#FFFFFF",
+        "accent_ink": "#64A8FF", "accent_soft": "#1C2B42", "accent_line": "#2F5B99", "selection": "#26466F",
+        "amber_soft": "#33281A", "amber_ink": "#FFC259",
         "red": "#E42939", "red_ink": "#FB8890", "red_soft": "#3C2020", "on_red": "#FFFFFF",
+        "stage_idle": "#202027", "stage_run": "#1C2B42", "stage_act": "#33281A", "stage_done": "#17302A", "stage_fail": "#3C2020",
+        "led_idle": "#8B95A1", "led_run": "#4593FC", "led_act": "#FFA927", "led_done": "#3FD599", "led_fail": "#F66570",
+        "stage_cord": "#62626D",
     },
 }
 TOKENS = dict(THEMES["light"])  # apply_theme()가 고른 토큰으로 내용만 바꾼다. 다시 대입하지 않는다.
@@ -51,8 +58,8 @@ def families(*candidates):
     return _FAMILIES[candidates]
 
 
-# 글자 크기 배율. 이 다섯 값만 쓴다.
-SIZE_SMALL, SIZE_BODY, SIZE_LEAD, SIZE_HEAD, SIZE_HERO = 13, 15, 17, 22, 28
+# 글자 크기 배율. TDS의 Typography 7, 6, 5, 4와 sub Typography 2다. 이 다섯 값만 쓴다.
+SIZE_SMALL, SIZE_BODY, SIZE_LEAD, SIZE_HEAD, SIZE_HERO = 13, 15, 17, 20, 28
 
 
 def load_font():
@@ -98,7 +105,7 @@ def motion_allowed():
 
 
 def stylesheet(tk):
-    # 간격은 4의 배수. 모서리: 조작 요소 12px, 카드·기록 16px. 카드와 입력 칸은 선 없이 옅은 면으로 나눈다.
+    # 간격은 4의 배수. 모서리: 조작 요소 14px, 고르는 줄과 기록 18px, 단말 그림 24px. 선 대신 옅은 면으로 나눈다.
     # 포커스 테두리가 생겨도 크기가 바뀌지 않게 버튼과 입력 칸은 늘 2px 테두리(평소에는 투명)를 둔다.
     return f"""
 QMainWindow {{ background: {tk['bench']}; }}
@@ -106,51 +113,45 @@ QDialog {{ background: {tk['panel']}; }}
 QWidget {{ color: {tk['ink']}; }}
 QToolTip {{ background: {tk['panel']}; color: {tk['ink']}; border: 1px solid {tk['edge']}; padding: 6px 8px; }}
 QLabel#brand {{ font-size: {SIZE_BODY + 1}px; font-weight: 700; }}
-QLabel#brandSub {{ color: {tk['muted']}; font-size: {SIZE_SMALL}px; }}
-QLabel#startTitle {{ font-size: {SIZE_HERO}px; font-weight: 700; }}
-QLabel#startLead {{ color: {tk['muted']}; font-size: {SIZE_LEAD}px; }}
-QLabel#fieldLabel {{ font-weight: 700; color: {tk['ink']}; }}
-QLabel#stepIndex {{ background: {tk['accent_soft']}; color: {tk['accent_ink']}; font-size: {SIZE_SMALL + 1}px; font-weight: 700;
-    border-radius: 8px; padding: 4px 9px; }}
-QLabel#stepTitle {{ font-size: {SIZE_HEAD + 2}px; font-weight: 700; }}
-QLabel#stepSub {{ color: {tk['muted']}; }}
-QLabel#eta {{ color: {tk['muted']}; font-size: {SIZE_SMALL + 1}px; font-weight: 600; }}
-QLabel#sectionLabel {{ color: {tk['muted']}; font-size: {SIZE_SMALL}px; font-weight: 700; }}
+QLabel#startTitle, QLabel#stepTitle {{ font-size: {SIZE_HERO}px; font-weight: 700; }}
+QLabel#startLead, QLabel#stepSub {{ color: {tk['muted']}; font-size: {SIZE_LEAD}px; }}
+QLabel#stageTitle {{ font-size: {SIZE_HEAD}px; font-weight: 700; }}
+QLabel#stageText {{ color: {tk['muted']}; font-size: {SIZE_BODY}px; }}
+QLabel#fieldLabel, QLabel#sectionLabel {{ font-weight: 700; }}
+QLabel#eta {{ color: {tk['muted']}; font-size: {SIZE_BODY}px; font-weight: 600; }}
 QLabel#muted, QLabel#help, QLabel#hint {{ color: {tk['muted']}; font-size: {SIZE_SMALL}px; }}
-QLabel#question {{ font-size: {SIZE_LEAD + 3}px; font-weight: 700; }}
+QLabel#stepIndex {{ color: {tk['accent_ink']}; font-size: {SIZE_BODY}px; font-weight: 700; }}
+QLabel#overallInfo {{ color: {tk['muted']}; font-size: {SIZE_SMALL}px; font-weight: 600; }}
+QLabel#aboutLine {{ font-size: {SIZE_BODY + 1}px; }}
+QLabel#question {{ font-size: {SIZE_HEAD}px; font-weight: 700; }}
 QLabel#field {{ font-weight: 600; }}
 QLabel#taskLabel {{ font-size: {SIZE_BODY + 1}px; font-weight: 700; }}
-QLabel#noticeTitle {{ color: {tk['amber_ink']}; font-size: {SIZE_SMALL}px; font-weight: 700; }}
-QLabel#taskInfo, QLabel#overallInfo {{ color: {tk['muted']}; font-size: {SIZE_SMALL}px; }}
-QLabel#message {{ font-size: {SIZE_BODY}px; }}
+QLabel#noticeTitle {{ color: {tk['amber_ink']}; font-size: {SIZE_BODY}px; font-weight: 700; }}
+QLabel#taskInfo {{ color: {tk['muted']}; font-size: {SIZE_SMALL + 1}px; }}
+QLabel#message {{ font-size: {SIZE_BODY}px; color: {tk['muted']}; }}
 QLabel#messageDanger {{ font-size: {SIZE_BODY}px; color: {tk['red_ink']}; font-weight: 600; }}
 QLabel#danger {{ color: {tk['red_ink']}; }}
-QLabel#badge {{ background: {tk['sunken']}; color: {tk['muted']}; font-size: {SIZE_SMALL}px; font-weight: 700;
-    border-radius: 9px; padding: 1px 8px; }}
-QLabel#tag {{ background: {tk['accent_soft']}; color: {tk['accent_ink']}; font-size: 12px; font-weight: 700; border-radius: 6px;
-    padding: 2px 7px; }}
-QLabel#tagGray {{ background: {tk['sunken']}; color: {tk['muted']}; font-size: 12px; font-weight: 700; border-radius: 6px;
-    padding: 2px 7px; }}
-QLabel#buildName {{ font-weight: 700; }}
+QLabel#tag {{ background: {tk['accent_soft']}; color: {tk['accent_ink']}; font-size: 12px; font-weight: 700; border-radius: 7px;
+    padding: 2px 8px; }}
+QLabel#buildName {{ font-size: {SIZE_BODY + 1}px; font-weight: 700; }}
 QLabel#buildMeta {{ color: {tk['muted']}; font-size: {SIZE_SMALL}px; }}
 
-QFrame#rail {{ background: {tk['rail']}; border: none; }}
-QLabel#railLabel {{ color: {tk['muted']}; font-size: {SIZE_SMALL}px; }}
-QFrame#panel {{ background: {tk['panel']}; border: 1px solid {tk['rule']}; }}
-QFrame#taskCard, QFrame#buildCard {{ background: {tk['sunken']}; border: none; border-radius: 16px; }}
+QFrame#buildCard {{ background: {tk['well']}; border: none; border-radius: 18px; }}
 QFrame#buildCard QPushButton {{ background: {tk['raised']}; }}
 QFrame#buildCard QPushButton:hover {{ background: {tk['hover']}; }}
-QFrame#taskCard QLabel, QFrame#buildCard QLabel#buildName, QFrame#buildCard QLabel#buildMeta {{ background: transparent; }}
-QFrame#rule {{ background: {tk['rule']}; border: none; }}
-QScrollArea#builds {{ background: transparent; border: none; }}
-QWidget#buildsInner {{ background: transparent; }}
+QFrame#buildCard QLabel#buildName, QFrame#buildCard QLabel#buildMeta {{ background: transparent; }}
+QScrollArea#plain {{ background: transparent; border: none; }}
+QWidget#plainInner {{ background: transparent; }}
 
-QProgressBar {{ background: {tk['hover']}; border: none; border-radius: 3px; }}
-QProgressBar::chunk {{ background: {tk['accent']}; border-radius: 3px; }}
-QLabel#workInfo {{ color: {tk['muted']}; font-size: {SIZE_SMALL}px; }}
+QProgressBar {{ background: {tk['sunken']}; border: none; border-radius: 5px; }}
+QProgressBar::chunk {{ background: {tk['accent']}; border-radius: 5px; }}
+QProgressBar#overall {{ background: {tk['rule']}; border-radius: 3px; }}
+QProgressBar#overall::chunk {{ border-radius: 3px; }}
+QFrame#rule {{ background: {tk['rule']}; border: none; }}
 
 QPlainTextEdit#log {{ background: {tk['well']}; color: {tk['ink']}; border: 2px solid transparent;
-    border-radius: 16px; padding: 12px 14px; selection-background-color: {tk['selection']}; selection-color: {tk['ink']}; }}
+    border-radius: 18px; padding: 12px 14px; selection-background-color: {tk['selection']}; selection-color: {tk['ink']}; }}
+QPlainTextEdit#log:focus {{ border-color: {tk['accent']}; }}
 
 QListWidget#steps {{ background: transparent; border: none; outline: none; }}
 QListWidget#multi {{ background: {tk['panel']}; border: 1px solid {tk['rule']}; border-radius: 12px;
@@ -158,29 +159,27 @@ QListWidget#multi {{ background: {tk['panel']}; border: 1px solid {tk['rule']}; 
 QListWidget#multi:focus {{ border: 2px solid {tk['accent']}; padding: 3px; }}
 
 QPushButton {{ background: {tk['sunken']}; color: {tk['ink']}; border: 2px solid transparent;
-    border-radius: 12px; padding: 0 18px; min-height: 40px; font-weight: 600; }}
+    border-radius: 14px; padding: 0 20px; min-height: 42px; font-weight: 600; }}
 QPushButton:hover {{ background: {tk['hover']}; }}
 QPushButton:pressed {{ background: {tk['rule']}; }}
 QPushButton:focus {{ border-color: {tk['accent']}; }}
 QPushButton:disabled {{ color: {tk['faint']}; background: {tk['sunken']}; }}
+QPushButton[cta="true"] {{ font-size: {SIZE_LEAD}px; border-radius: 16px; }}
 QPushButton#primary {{ background: {tk['accent']}; color: {tk['on_accent']}; font-weight: 700; }}
 QPushButton#primary:hover {{ background: {tk['accent_hover']}; }}
 QPushButton#primary:pressed {{ background: {tk['accent_pressed']}; }}
 QPushButton#primary:focus {{ border-color: {tk['accent_ring']}; }}
 QPushButton#primary:disabled {{ background: {tk['sunken']}; color: {tk['faint']}; }}
+QPushButton#link {{ background: transparent; color: {tk['muted']}; padding: 0 10px; min-height: 34px; border-radius: 10px; }}
+QPushButton#link:hover {{ color: {tk['ink']}; background: {tk['sunken']}; }}
+QPushButton#link:focus {{ border-color: {tk['accent']}; }}
+QPushButton#link:disabled {{ color: {tk['faint']}; background: transparent; }}
 QPushButton#danger {{ background: {tk['red_soft']}; color: {tk['red_ink']}; font-weight: 700; }}
 QPushButton#danger:hover {{ background: {tk['red_soft']}; border-color: {tk['red_soft']}; }}
 QPushButton#danger:focus {{ border-color: {tk['red']}; }}
-QPushButton#danger:disabled {{ color: {tk['faint']}; background: transparent; }}
+QPushButton#danger:disabled {{ color: {tk['faint']}; background: {tk['sunken']}; }}
 QPushButton#dangerSolid {{ background: {tk['red']}; color: {tk['on_red']}; font-weight: 700; }}
 QPushButton#dangerSolid:focus {{ border-color: {tk['ink']}; }}
-QPushButton#ghostDanger {{ background: transparent; color: {tk['red_ink']}; }}
-QPushButton#ghostDanger:hover {{ background: {tk['red_soft']}; }}
-QPushButton#ghostDanger:disabled {{ color: {tk['faint']}; background: transparent; }}
-QPushButton#railMenu {{ background: transparent; color: {tk['muted']}; text-align: left; padding: 0 10px; min-height: 40px;
-    font-weight: 500; }}
-QPushButton#railMenu:hover {{ background: {tk['hover']}; }}
-QPushButton#railMenu:checked {{ background: {tk['accent_soft']}; color: {tk['accent_ink']}; font-weight: 700; }}
 QFrame#segmented {{ background: {tk['sunken']}; border: none; border-radius: 12px; }}
 QPushButton#segment {{ background: transparent; min-height: 30px; padding: 0 12px; border-radius: 9px; font-weight: 600;
     color: {tk['muted']}; }}
@@ -204,13 +203,13 @@ QComboBox QAbstractItemView {{ background: {tk['panel']}; color: {tk['ink']}; bo
 QComboBox QAbstractItemView::item {{ min-height: 32px; padding: 0 8px; }}
 QComboBox QAbstractItemView::item:hover {{ background: {tk['hover']}; }}
 
-QFrame#choice, QFrame#mode {{ background: {tk['sunken']}; border: 2px solid transparent; border-radius: 16px; }}
+QFrame#choice, QFrame#mode {{ background: {tk['well']}; border: 2px solid transparent; border-radius: 18px; }}
 QFrame#choice:hover, QFrame#mode:hover {{ background: {tk['hover']}; }}
 QFrame#choice[checked="true"], QFrame#mode[checked="true"] {{ background: {tk['accent_soft']}; border-color: {tk['accent_line']}; }}
 QFrame#choice[focused="true"], QFrame#mode[focused="true"] {{ border-color: {tk['accent']}; }}
 QFrame#choice QLabel, QFrame#mode QLabel {{ background: transparent; border: none; }}
 QLabel#choiceMeta {{ color: {tk['muted']}; font-size: {SIZE_SMALL}px; }}
-QLabel#choiceTitle {{ font-weight: 700; }}
+QLabel#choiceTitle {{ font-size: {SIZE_BODY + 1}px; font-weight: 700; }}
 QRadioButton {{ background: transparent; spacing: 0; }}
 QRadioButton::indicator {{ width: 14px; height: 14px; border-radius: 9px; border: 2px solid {tk['edge']};
     background: {tk['panel']}; }}
@@ -259,7 +258,7 @@ def theme():
 
 # 앱 표시: Npay Connect 단말을 줄인 모양. 세로 몸체, 왼쪽 큰 화면과 위쪽 카메라 두 개, 오른쪽 레일의
 # 긴 MSR 홈(파랑)과 그 아래 IC 카드 슬롯(초록), 아래쪽 가운데 홈. 홈 색은 카드 리더 LED(MSR 파랑, IC 초록)를 따른다.
-MARK_COLORS = {"body": THEMES["light"]["accent"], "device": "#4A4F57", "screen": "#15171B",
+MARK_COLORS = {"body": "#3182F6", "device": "#4A4F57", "screen": "#15171B",
                "camera": "#3A3F47", "msr": "#6E8CFF", "ic": "#2FC07A", "groove": "#2A2E34"}
 
 
@@ -319,94 +318,29 @@ def app_icon():
     return icon
 
 
-def paint_alert(painter, s, fill, mark):
-    """둥근 경고 표시(!). fill은 원, mark는 느낌표의 색 토큰 이름이다. '지금 할 일'과 경고 대화상자가 쓴다."""
-    painter.save()
-    painter.setRenderHint(QPainter.Antialiasing)
-    painter.setPen(Qt.NoPen)
-    painter.setBrush(QColor(TOKENS[fill]))
-    painter.drawEllipse(QRectF(0, 0, s, s))
-    painter.setPen(QPen(QColor(TOKENS[mark]), s * 0.11, Qt.SolidLine, Qt.RoundCap))
-    painter.drawLine(QPointF(s / 2, s * 0.27), QPointF(s / 2, s * 0.54))
-    painter.drawPoint(QPointF(s / 2, s * 0.73))
-    painter.restore()
-
-
-def paint_message_icon(painter, s, kind):
-    """알림 대화상자의 아이콘. info 파랑 체크 원, question 파랑 물음표 원, warning 앰버 원,
-    danger 연빨강 원에 빨간 느낌표."""
-    if kind in ("warning", "danger"):
-        paint_alert(painter, s, *(("amber", "on_accent") if kind == "warning" else ("red_soft", "red_ink")))
-        return
-    if kind == "info":
-        paint_step_icon(painter, QRectF(0, 0, s, s), "done")
-        return
-    painter.save()
-    painter.setRenderHint(QPainter.Antialiasing)
-    painter.setPen(Qt.NoPen)
-    painter.setBrush(QColor(TOKENS["accent"]))
-    painter.drawEllipse(QRectF(0, 0, s, s))
-    painter.setPen(QColor(TOKENS["on_accent"]))
-    painter.setFont(ui_font(int(s * 0.68), QFont.Bold))
-    painter.drawText(QRectF(0, 0, s, s), Qt.AlignCenter, "?")
-    painter.restore()
-
-
-def message_pixmap(size, kind, ratio=1.0):
-    pixmap = QPixmap(int(size * ratio), int(size * ratio))
-    pixmap.fill(Qt.transparent)
-    painter = QPainter(pixmap)
-    painter.scale(ratio, ratio)
-    paint_message_icon(painter, float(size), kind)
-    painter.end()
-    pixmap.setDevicePixelRatio(ratio)
-    return pixmap
-
 # ------------------------------------------------------------------ 상태 아이콘
 
-def paint_step_icon(painter, rect, state, level=1.0):
-    """단계 상태 아이콘(원). 완료 파랑 체크, 진행 파랑 테두리와 깜빡이는 점, 다음 파랑 테두리,
-    실패 빨간 X, 건너뜀 회색 대시, 대기 회색 테두리. 색만이 아니라 모양으로도 상태가 갈린다."""
+def paint_step_icon(painter, rect, state):
+    """마친 단계의 아이콘(원). 완료 파랑 체크, 실패 빨간 X, 건너뜀 회색 대시. 색만이 아니라 모양으로도 상태가 갈린다."""
     tk = TOKENS
+    fill, ink = {"done": ("accent", "on_accent"), "failed": ("red", "on_red")}.get(state, ("rule", "muted"))
     painter.save()
     painter.setRenderHint(QPainter.Antialiasing)
-    c = rect.center()
-    radius = rect.width() / 2
-    ring = rect.adjusted(1, 1, -1, -1)
-    mark = QPen(QColor(tk["on_accent"]), 2.0, Qt.SolidLine, Qt.RoundCap, Qt.RoundJoin)
-    if state in ("done", "failed"):
-        painter.setPen(Qt.NoPen)
-        painter.setBrush(QColor(tk["accent" if state == "done" else "red"]))
-        painter.drawEllipse(rect)
-        painter.setPen(mark)
-        if state == "done":
-            path = QPainterPath(QPointF(c.x() - radius * 0.42, c.y() + radius * 0.02))
-            path.lineTo(QPointF(c.x() - radius * 0.1, c.y() + radius * 0.34))
-            path.lineTo(QPointF(c.x() + radius * 0.45, c.y() - radius * 0.32))
-            painter.setBrush(Qt.NoBrush)
-            painter.drawPath(path)
-        else:
-            d = radius * 0.36
-            painter.drawLine(QPointF(c.x() - d, c.y() - d), QPointF(c.x() + d, c.y() + d))
-            painter.drawLine(QPointF(c.x() - d, c.y() + d), QPointF(c.x() + d, c.y() - d))
-    elif state in ("running", "next"):
-        painter.setPen(QPen(QColor(tk["accent"]), 2.0))
-        painter.setBrush(Qt.NoBrush)
-        painter.drawEllipse(ring)
-        if state == "running":
-            dot = QColor(tk["accent"])
-            dot.setAlphaF(0.35 + 0.65 * level)
-            painter.setPen(Qt.NoPen)
-            painter.setBrush(dot)
-            painter.drawEllipse(c, radius * 0.42, radius * 0.42)
-    elif state == "skipped":
-        painter.setPen(Qt.NoPen)
-        painter.setBrush(QColor(tk["rule"]))
-        painter.drawEllipse(rect)
-        painter.setPen(QPen(QColor(tk["muted"]), 2.0, Qt.SolidLine, Qt.RoundCap))
-        painter.drawLine(QPointF(c.x() - radius * 0.4, c.y()), QPointF(c.x() + radius * 0.4, c.y()))
-    else:  # 대기
-        painter.setPen(QPen(QColor(tk["edge"]), 1.5))
-        painter.setBrush(Qt.NoBrush)
-        painter.drawEllipse(ring)
+    c, radius = rect.center(), rect.width() / 2
+    painter.setPen(Qt.NoPen)
+    painter.setBrush(QColor(tk[fill]))
+    painter.drawEllipse(rect)
+    painter.setBrush(Qt.NoBrush)
+    painter.setPen(QPen(QColor(tk[ink]), 2.2, Qt.SolidLine, Qt.RoundCap, Qt.RoundJoin))
+    if state == "done":
+        path = QPainterPath(QPointF(c.x() - radius * 0.40, c.y() + radius * 0.02))
+        path.lineTo(QPointF(c.x() - radius * 0.1, c.y() + radius * 0.32))
+        path.lineTo(QPointF(c.x() + radius * 0.42, c.y() - radius * 0.30))
+        painter.drawPath(path)
+    elif state == "failed":
+        d = radius * 0.32
+        painter.drawLine(QPointF(c.x() - d, c.y() - d), QPointF(c.x() + d, c.y() + d))
+        painter.drawLine(QPointF(c.x() - d, c.y() + d), QPointF(c.x() + d, c.y() - d))
+    else:
+        painter.drawLine(QPointF(c.x() - radius * 0.38, c.y()), QPointF(c.x() + radius * 0.38, c.y()))
     painter.restore()

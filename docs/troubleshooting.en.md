@@ -4,7 +4,7 @@
 
 Look for the message you see on screen. After fixing the cause, press Next to continue from the step that stopped.
 
-Details are in the log at the bottom of the window, and also in `work/logs/` in the program folder. The backup and unlock logs (`probe-…log`, `backup-…log`, `unlock-…log`) contain the terminal's unique numbers, so do not post them publicly.
+Details are under Show log in the window, and also in `work/logs/` in the program folder. The backup and unlock logs (`probe-…log`, `backup-…log`, `unlock-…log`) contain the terminal's unique numbers, so do not post them publicly.
 
 ## Starting up
 
@@ -92,7 +92,7 @@ This tool was checked on only one terminal, with kernel 6.6.82. A terminal with 
 | `Couldn't reach the update server` | Check the internet connection and the terminal's date and time, then try again later. |
 | `The signature of this update could not be confirmed, so it was not used` | You may be on public Wi-Fi that needs a sign-in. Try another network. |
 | A message about free space | Free up the amount shown on screen. |
-| It tells you to update with a computer | You skipped too many versions. Get the new version of the tool, make an image, and choose Update in the install step. |
+| It tells you to update with a computer | You skipped too many versions, or the update adds Samsung apps. Get the new version of the tool and press Update device at the top of the window. Your data stays. |
 | It went back to the previous version | If the power was cut during the update, install it again. Otherwise the new version may have a problem. |
 | It stopped at the bootloader screen after restarting | Unplug the adapter and plug it back in. It starts with the previous version. |
 

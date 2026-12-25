@@ -3,8 +3,8 @@
 흐름(core.Flow)은 작업 스레드에서 돈다. 질문은 신호로 메인 스레드에 넘겨 대화상자로 묻고, 답이 올 때까지
 작업 스레드가 기다린다. 화면 갱신도 모두 신호로 넘긴다.
 
-화면: 시작 화면(언어, 폴더, 할 일) → 본 화면. 본 화면은 왼쪽 레일(단계, 전체 진행, 'ROM 빌드' 메뉴)과 오른쪽
-작업 영역(진행 화면, 빌드 목록)이다. 디자인 원본은 temp.local/design의 v3 시안이다.
+화면: 시작 화면(언어, 할 일, 폴더) → 본 화면. 본 화면은 위쪽 탭(설치, 단말 업데이트, ROM 빌드), 왼쪽 단말 그림(gui_stage),
+오른쪽 작업 영역(진행 화면, 빌드 목록)이다.
 
 테마(색 토큰, 글꼴, 스타일시트)는 gui_theme, 작은 부품은 gui_widgets, 대화상자는 gui_dialogs에 있다.
 
@@ -22,11 +22,11 @@ import threading
 import time
 import traceback
 
-from PySide6.QtCore import QObject, QSize, Qt, QThread, QTimer, Signal
+from PySide6.QtCore import QObject, Qt, QThread, QTimer, Signal
 from PySide6.QtGui import QColor, QFont, QGuiApplication, QTextBlockFormat, QTextCharFormat, QTextCursor
 from PySide6.QtWidgets import (
-    QAbstractItemView, QApplication, QButtonGroup, QDialog, QFileDialog, QFrame, QHBoxLayout, QLabel, QLineEdit,
-    QListWidget, QListWidgetItem, QMainWindow, QScrollArea, QSizePolicy, QStackedWidget, QVBoxLayout, QWidget,
+    QApplication, QButtonGroup, QDialog, QFileDialog, QFrame, QHBoxLayout, QLabel, QLineEdit,
+    QMainWindow, QScrollArea, QSizePolicy, QStackedWidget, QVBoxLayout, QWidget,
 )
 
 from . import archive, core, env, folders, runner, session, toolchain
@@ -34,10 +34,11 @@ from .gui_dialogs import (
     ChoiceRow, ChooseDialog, ChooseManyDialog, MessageDialog, OptionsDialog, PathDialog, TextDialog, check_answer,
     describe_question, yes_no_buttons,
 )
+from .gui_stage import DeviceStage, action_of
 from .gui_theme import SIZE_SMALL, THEMES, TOKENS, app_icon, app_pixmap, apply_theme, motion_allowed, ui_font
 from .gui_widgets import (
-    CURRENT_ROLE, NUMBER_ROLE, STATE_ROLE, STEP_ROLE, HintLabel, LogView, NameLabel, NoticePanel, RailMenu, StepDelegate, card,
-    insert_linked, make_button, named_label, open_folder, progress_bar, set_linked_text, state_label, wrap_label,
+    CURRENT_ROLE, STATE_ROLE, STEP_ROLE, AboutPanel, HintLabel, LogView, NameLabel, NoticePanel, StepStrip, TabButton, card,
+    insert_linked, make_button, named_label, open_folder, progress_bar, state_label, wrap_label,
 )
 from .i18n import LANGUAGES, language, set_language, t
 from .ui import UI, Abort, Cancelled
@@ -123,7 +124,7 @@ class GuiUI(UI):
 
 class Worker(QThread):
     """mode: next(창의 '다음', 체크포인트의 다음 단계 하나만), resume·restart·from(끝까지), setup(의존성 점검),
-    build('ROM 빌드' 메뉴의 새 빌드, 상태 built로 끝난다).
+    build('ROM 빌드' 메뉴의 새 빌드, 상태 built로 끝난다), update('단말 업데이트' 메뉴).
     next는 그 단계 하나를 마치면 상태 step으로, 마지막 단계까지 마치면 done으로 끝난다."""
     finished_with = Signal(str, str)  # 상태(step, done, stopped, error), 메시지
 
@@ -144,6 +145,10 @@ class Worker(QThread):
             if self.mode == core.BUILD:
                 flow.run_build()
                 self.finished_with.emit("built", t("main.finished_build"))
+                return
+            if self.mode == core.UPDATE:
+                flow.run_update()
+                self.finished_with.emit("done", t("main.finished_update"))
                 return
             start = flow.plan_start(self.mode, self.start_step)
             if start is None:
@@ -166,33 +171,60 @@ class Worker(QThread):
 
 # ------------------------------------------------------------------ 창
 
+STAGE_WIDTH = 272  # 왼쪽 단말 그림의 폭
+
+
+def cta_button(text, kind=""):
+    """화면 맨 아래의 큰 버튼."""
+    button = make_button(text, kind)
+    button.setProperty("cta", "true")
+    button.setMinimumHeight(56)
+    return button
+
+
+def plain_scroll():
+    """테두리와 바탕이 없는 세로 스크롤 영역. (영역, 안쪽 위젯)을 돌려준다."""
+    scroll = QScrollArea()
+    scroll.setObjectName("plain")
+    scroll.setWidgetResizable(True)
+    scroll.setFrameShape(QFrame.NoFrame)
+    scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+    scroll.setFocusPolicy(Qt.NoFocus)
+    inner = QWidget()
+    inner.setObjectName("plainInner")
+    scroll.setWidget(inner)
+    return scroll, inner
+
+
 class StartPage(QWidget):
-    """처음 여는 화면. 언어, 산출물·백업 폴더, 도구 폴더, 할 일(단말에 설치 / ROM만 빌드)을 고르고 '시작'을 누르면
+    """처음 여는 화면. 언어, 산출물·백업 폴더, 도구 폴더, 할 일(단말에 설치 / 단말 업데이트 / ROM만 빌드)을 고르고 '시작'을 누르면
     본 화면으로 간다. ROM만 빌드를 고르면 'ROM 빌드' 메뉴를 연다."""
 
     def __init__(self, window):
         super().__init__()
         self.window = window
-        outer = QVBoxLayout(self)
-        outer.setContentsMargins(24, 24, 24, 24)
-        outer.addStretch(1)
-        column = QWidget()
-        column.setFixedWidth(480)
-        lay = QVBoxLayout(column)
-        lay.setContentsMargins(0, 0, 0, 0)
+        whole = QHBoxLayout(self)
+        whole.setContentsMargins(24, 24, 32, 24)
+        whole.setSpacing(32)
+        self.stage = DeviceStage()
+        self.stage.setFixedWidth(STAGE_WIDTH)
+        whole.addWidget(self.stage)
+        side = QVBoxLayout()
+        side.setSpacing(16)
+        whole.addLayout(side, 1)
+        self.scroll, inner = plain_scroll()  # 창이 낮으면 칸을 누르지 않고 넘겨 보게 한다
+        side.addWidget(self.scroll, 1)
+        lay = QVBoxLayout(inner)
+        lay.setContentsMargins(0, 8, 0, 0)
         lay.setSpacing(8)
-        mark = QLabel()
-        mark.setPixmap(app_pixmap(52, window.devicePixelRatioF() or 1.0))
-        mark.setFixedSize(52, 52)
-        lay.addWidget(mark)
-        lay.addSpacing(12)
-        self.title = named_label("startTitle")
+        self._add_language_switch(lay)
+        self.title = wrap_label("", "startTitle")
         lay.addWidget(self.title)
         self.lead = wrap_label("", "startLead")
         lay.addWidget(self.lead)
         lay.addSpacing(16)
-        self._add_language_switch(lay)
-        lay.addSpacing(12)
+        self._add_mode_choice(lay)
+        lay.addSpacing(16)
         self.folder_label, self.folder, self.browse = self._add_folder_field(
             lay, core.State(core.STATE_PATH).get("output_dir") or folders.default_output_dir(), "start.folder")
         # 도구와 만드는 중인 큰 이미지를 둘 폴더. 기본은 OS 임시 폴더다.
@@ -203,49 +235,35 @@ class StartPage(QWidget):
         self.tools_browse.setEnabled(self.tools.isEnabled())
         self.tools_help = wrap_label("", "help")
         lay.addWidget(self.tools_help)
-        lay.addSpacing(12)
-        self._add_mode_choice(lay)
+        lay.addStretch(1)
         self.error = wrap_label("", "danger")
         self.error.hide()
-        lay.addWidget(self.error)
-        lay.addSpacing(14)
-        self.start_button = make_button("", "primary")
-        self.start_button.setMinimumHeight(56)
+        side.addWidget(self.error)
+        self.start_button = cta_button("", "primary")
         self.start_button.setDefault(True)
         self.start_button.clicked.connect(self.accept)
         self.folder.returnPressed.connect(self.accept)
-        lay.addWidget(self.start_button)
-        holder = QHBoxLayout()
-        holder.addStretch(1)
-        holder.addWidget(column)
-        holder.addStretch(1)
-        outer.addLayout(holder)
-        outer.addStretch(1)
+        side.addWidget(self.start_button)
         self.retranslate()
 
     def _add_mode_choice(self, lay):
-        """할 일 고르기: '단말에 설치'와 'ROM만 빌드' 카드 두 개. 기본은 단말에 설치다."""
+        """할 일 고르기: '단말에 설치', '단말 업데이트', 'ROM만 빌드' 줄. 기본은 단말에 설치다."""
         self.mode_label = named_label("fieldLabel")
         lay.addWidget(self.mode_label)
-        row = QHBoxLayout()
-        row.setSpacing(8)
         self.mode_group = QButtonGroup(self)
         self.mode_cards = {}
-        for mode in ("install", "build"):
-            card_ = ChoiceRow("", "mode", Qt.AlignTop)
+        for mode in ("install", core.UPDATE, core.BUILD):
+            card_ = ChoiceRow("", "mode")
             self.mode_group.addButton(card_.radio)
             self.mode_cards[mode] = card_
-            row.addWidget(card_, 1)
+            lay.addWidget(card_)
         self.mode_cards["install"].radio.setChecked(True)
-        lay.addLayout(row)
 
     def mode(self):
-        return "build" if self.mode_cards["build"].radio.isChecked() else "install"
+        return next(mode for mode, card_ in self.mode_cards.items() if card_.radio.isChecked())
 
     def _add_language_switch(self, lay):
-        """언어 고르기: 라벨과 세그먼트 버튼. 누르면 바로 그 언어로 바꾼다."""
-        self.language_label = named_label("fieldLabel")
-        lay.addWidget(self.language_label)
+        """언어 고르기: 오른쪽 위의 세그먼트 버튼. 누르면 바로 그 언어로 바꾼다."""
         self.language_switch = card("segmented")
         seg = QHBoxLayout(self.language_switch)
         seg.setContentsMargins(3, 3, 3, 3)
@@ -255,12 +273,11 @@ class StartPage(QWidget):
         for code in LANGUAGES:
             button = make_button(t(f"common.language.{code}"), "segment")
             button.setCheckable(True)
-            button.setMinimumHeight(38)
             self.language_group.addButton(button)
             self.language_buttons[code] = button
             button.clicked.connect(lambda _=False, c=code: self.window.set_language(c))
-            seg.addWidget(button, 1)
-        lay.addWidget(self.language_switch)
+            seg.addWidget(button)
+        lay.addWidget(self.language_switch, 0, Qt.AlignRight)
 
     def _add_folder_field(self, lay, text, title_key):
         """라벨, 폴더 칸, '폴더 고르기' 버튼. 버튼으로 고른 폴더를 칸에 쓴다. (라벨, 칸, 버튼)을 돌려준다."""
@@ -283,12 +300,12 @@ class StartPage(QWidget):
         self.start_button.setFocus()
 
     def retranslate(self):
-        self.title.setText(t("main.title"))
+        self.stage.show_state("idle", t("stage.start"), t("stage.start_text"), glyph="home")
+        self.title.setText(t("start.title"))
         self.lead.setText(t("start.lead"))
         self.mode_label.setText(t("start.mode"))
         for mode, card_ in self.mode_cards.items():
             card_.set_text(t(f"start.mode_{mode}"))
-        self.language_label.setText(t("start.language"))
         self.language_switch.setAccessibleName(t("start.language"))
         for code, button in self.language_buttons.items():
             button.setChecked(code == language())
@@ -325,7 +342,9 @@ class StartPage(QWidget):
         core.State(core.STATE_PATH).set("output_dir", str(picked))  # 체크포인트 파일이 생겨 다음부터는 바로 본 화면이다
         self.window.show_main()
         self.window.refresh_idle()
-        self.window.show_builds() if self.mode() == "build" else self.window.show_install()
+        self.window.show_builds() if self.mode() == core.BUILD else self.window.show_install()
+        if self.mode() == core.UPDATE:
+            self.window.start(core.UPDATE)
 
 
 class MainWindow(QMainWindow):
@@ -358,13 +377,18 @@ class MainWindow(QMainWindow):
         self.download_info = ""  # 다운로드 중이면 막대 오른쪽에 쓸 "속도 · 남은 시간"
         self.continue_pending = True  # 창이 처음 뜰 때 한 번 '계속하시겠습니까?'를 묻는다
         self.continue_dialog = None
-        self.building = ""  # 'ROM 빌드' 메뉴의 일이 도는 중이면 그 이름(core.JOBS, Worker의 mode와 같다)
+        self.building = ""  # 탭의 일이 도는 중이면 그 이름(core.JOBS, Worker의 mode와 같다)
         self.idle_target = None  # 쉬는 중에 '다음'이 할 단계
         self.run_clock = None  # 이번 실행(단계 하나나 빌드)을 시작한 시각
         self.task_clock = None  # (지금 작업을 시작한 시각, 예상 초)
         self.task_value = 0.0  # 작업 카드 막대 값(0~1). 한 작업 안에서는 줄어들지 않는다.
         self.detail_info = ""  # 진행률을 아는 작업의 "크기 · 속도 · 남은 시간"
-        self.last_done = None  # 쉬는 중 작업 카드에 보일 (방금 마친 단계 문구, 걸린 시간)
+        self.last_done = None  # 쉬는 중 단말 그림 아래에 보일 (방금 마친 단계 문구, 걸린 시간)
+        self.last_status = ""  # 이번에 마지막으로 끝난 일의 상태(Worker.finished_with)
+        self.acting = False  # 사람이 할 일을 기다리는 중
+        self.notice_action = ""  # 그 할 일의 안내문
+        self.log_open = False  # 하는 일 대신 기록을 보이는 중
+        self.last_step = None
         self._build()
         self._connect()
         self.retranslate()
@@ -458,13 +482,23 @@ class MainWindow(QMainWindow):
 
     # 화면 구성
     def _build(self):
-        # 왼쪽 레일(단계, 전체 진행, 'ROM 빌드' 메뉴)과 오른쪽 작업 영역. 그림자와 선 없이 옅은 면으로 나눈다.
-        # 작업 영역은 진행 화면(설치 단계와 빌드 중)과 빌드 목록 두 장이다.
+        # 위에는 이름과 탭(설치, 단말 업데이트, ROM 빌드), 그 아래 얇은 구분선. 가운데는 왼쪽에 상태를 보이는 단말 그림,
+        # 오른쪽에 작업 영역이다. 작업 영역은 진행 화면(설치 단계와 빌드 중)과 빌드 목록 두 장이다.
         central = QWidget()
-        root = QHBoxLayout(central)
-        root.setContentsMargins(0, 0, 0, 0)
-        root.setSpacing(0)
-        root.addWidget(self._build_rail())
+        page = QVBoxLayout(central)
+        page.setContentsMargins(0, 0, 0, 0)
+        page.setSpacing(0)
+        page.addLayout(self._build_top())
+        line = card("rule")
+        line.setFixedHeight(1)
+        page.addWidget(line)
+        root = QHBoxLayout()
+        root.setContentsMargins(24, 20, 32, 24)
+        root.setSpacing(32)
+        page.addLayout(root, 1)
+        self.stage = DeviceStage()
+        self.stage.setFixedWidth(STAGE_WIDTH)
+        root.addWidget(self.stage)
         self.work_stack = QStackedWidget()
         self.work_view = self._build_work_view()
         self.builds_page = self._build_builds_page()
@@ -481,7 +515,7 @@ class MainWindow(QMainWindow):
         self.main_page = central
         self.setCentralWidget(self.stack)
 
-        # 움직임은 진행 중 LED의 은은한 깜빡임 하나뿐이다.
+        # 움직임은 진행 중이거나 할 일이 있을 때의 단말 그림과 지금 단계의 고리뿐이다.
         self.pulse_timer = QTimer(self)
         self.pulse_timer.setInterval(50)
         self.pulse_timer.timeout.connect(self._pulse)
@@ -490,137 +524,128 @@ class MainWindow(QMainWindow):
         self.tick_timer.setInterval(1000)
         self.tick_timer.timeout.connect(self._tick)
         self.step_clock = None  # (이 단계를 시작한 시각, 이 단계 예상 초)
-        self.last_step = None
 
-    def _build_rail(self):
-        """왼쪽 레일: 앱 이름, 단계 목록(상태만, 누르면 진행 화면으로), 전체 진행, 맨 아래 'ROM 빌드' 메뉴."""
-        rail = QFrame()
-        rail.setObjectName("rail")
-        rail.setFixedWidth(264)
-        lay = QVBoxLayout(rail)
-        lay.setContentsMargins(16, 22, 16, 18)
-        lay.setSpacing(0)
-
-        brand = QHBoxLayout()
-        brand.setContentsMargins(8, 0, 8, 0)
-        brand.setSpacing(10)
+    def _build_top(self):
+        """위쪽 줄: 앱 표시와 이름, 탭 셋('설치', '단말 업데이트', 'ROM 빌드'), 오른쪽 끝에 '초기화'."""
+        top = QHBoxLayout()
+        top.setContentsMargins(24, 0, 24, 0)
+        top.setSpacing(4)
         mark = QLabel()
         mark.setPixmap(app_pixmap(28, self.devicePixelRatioF() or 1.0))
         mark.setFixedSize(28, 28)
-        brand.addWidget(mark)
-        names = QVBoxLayout()
-        names.setSpacing(0)
+        top.addWidget(mark)
+        top.addSpacing(6)
         self.brand_label = named_label("brand")
-        self.brand_sub = named_label("brandSub")
-        names.addWidget(self.brand_label)
-        names.addWidget(self.brand_sub)
-        brand.addLayout(names, 1)
-        lay.addLayout(brand)
-        lay.addSpacing(16)
-
-        self.step_list = QListWidget()
-        self.step_list.setObjectName("steps")
-        self.step_list.setItemDelegate(StepDelegate(self.step_list))
-        self.step_list.setSelectionMode(QAbstractItemView.NoSelection)
-        self.step_list.setFocusPolicy(Qt.NoFocus)
-        self.step_list.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-        self.step_list.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-        self.step_list.setFixedHeight(StepDelegate.HEIGHT * len(core.STEP_NAMES))
-        for i, step in enumerate(core.STEP_NAMES, 1):
-            item = QListWidgetItem()
-            item.setData(STEP_ROLE, step)
-            item.setData(NUMBER_ROLE, i)
-            item.setSizeHint(QSize(200, StepDelegate.HEIGHT))
-            self.step_list.addItem(item)
-        self.step_list.clicked.connect(lambda _: self.show_install())
-        lay.addWidget(self.step_list)
-        lay.addStretch(1)
-
-        overall = QHBoxLayout()
-        overall.setContentsMargins(8, 0, 8, 0)
-        self.overall_label = named_label("railLabel")
-        self.overall_pct = named_label("railLabel")
-        overall.addWidget(self.overall_label)
-        overall.addStretch(1)
-        overall.addWidget(self.overall_pct)
-        lay.addLayout(overall)
-        lay.addSpacing(8)
-        self.overall_bar = progress_bar("", 6)
-        lay.addLayout(self._inset(self.overall_bar))
-        lay.addSpacing(16)
-        rule = card("rule")
-        rule.setFixedHeight(1)
-        lay.addLayout(self._inset(rule))
-        lay.addSpacing(10)
-        self.menu_button = RailMenu()
+        top.addWidget(self.brand_label)
+        top.addSpacing(24)
+        self.install_button, self.update_button, self.menu_button = TabButton(), TabButton(), TabButton()
+        self.install_button.setChecked(True)
+        self.install_button.clicked.connect(lambda _=False: self.show_install())
+        self.update_button.clicked.connect(lambda _=False: self.on_update())
         self.menu_button.clicked.connect(lambda _=False: self.show_builds())
-        lay.addWidget(self.menu_button)
-        return rail
-
-    @staticmethod
-    def _inset(widget):
-        """레일 글자와 줄을 맞추도록 좌우 8px 안쪽에 둔다."""
-        box = QHBoxLayout()
-        box.setContentsMargins(8, 0, 8, 0)
-        box.addWidget(widget)
-        return box
-
-    def _build_head(self, lay):
-        """작업 영역 머리: 단계 배지('N / 5'), 큰 제목, 오른쪽 시간, 그 아래 설명 한 줄. (배지, 제목, 시간, 설명)."""
-        head = QHBoxLayout()
-        head.setSpacing(12)
-        index = named_label("stepIndex")
-        head.addWidget(index, 0, Qt.AlignVCenter)
-        title = named_label("stepTitle")
-        head.addWidget(title, 0, Qt.AlignVCenter)
-        head.addStretch(1)
-        eta = named_label("eta")
-        eta.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
-        head.addWidget(eta, 0, Qt.AlignVCenter)
-        lay.addLayout(head)
-        lay.addSpacing(6)
-        sub = wrap_label("", "stepSub")
-        lay.addWidget(sub)
-        lay.addSpacing(18)
-        return index, title, eta, sub
+        for tab in (self.install_button, self.update_button, self.menu_button):
+            top.addWidget(tab)
+        top.addStretch(1)
+        self.reset_button = make_button("", "link")
+        top.addWidget(self.reset_button)
+        return top
 
     def _build_work_view(self):
-        """진행 화면: 머리, '지금 할 일', 작업 카드, 기록, 아래 버튼 줄. 설치 단계와 ROM 빌드가 같이 쓴다."""
+        """진행 화면: 단계 표시, 큰 제목과 설명, '지금 할 일', 작업 카드, 하는 일이나 기록, 아래 버튼 줄. 설치 단계와 ROM 빌드가 같이 쓴다."""
         view = QWidget()
         lay = QVBoxLayout(view)
-        lay.setContentsMargins(36, 32, 36, 28)
+        lay.setContentsMargins(0, 0, 0, 0)
         lay.setSpacing(0)
-        self.step_index, self.step_title, self.eta_label, self.step_sub = self._build_head(lay)
+        self.step_list = StepStrip(core.STEP_NAMES)
+        lay.addWidget(self.step_list)
+        lay.addSpacing(12)
+        caption = QHBoxLayout()
+        caption.setSpacing(8)
+        self.step_index = named_label("stepIndex")
+        self.overall_label = named_label("overallInfo")
+        self.overall_pct = named_label("overallInfo")
+        caption.addWidget(self.step_index)
+        caption.addStretch(1)
+        self.overall_bar = progress_bar("overall", 6)
+        self.overall_bar.setFixedWidth(120)
+        caption.addWidget(self.overall_label)
+        caption.addWidget(self.overall_bar)
+        caption.addWidget(self.overall_pct)
+        lay.addLayout(caption)
+        lay.addSpacing(2)
+        head = QHBoxLayout()
+        head.setSpacing(12)
+        self.step_title = wrap_label("", "stepTitle")
+        head.addWidget(self.step_title, 1)
+        self.eta_label = named_label("eta")
+        head.addWidget(self.eta_label, 0, Qt.AlignRight | Qt.AlignVCenter)
+        lay.addLayout(head)
+        lay.addSpacing(4)
+        self.step_sub = wrap_label("", "stepSub")
+        lay.addWidget(self.step_sub)
+        lay.addSpacing(18)
 
-        middle = QVBoxLayout()  # 숨긴 '지금 할 일'은 간격도 차지하지 않는다
-        middle.setSpacing(14)
+        middle = QVBoxLayout()  # 숨긴 것은 간격도 차지하지 않는다
+        middle.setSpacing(16)
         self.notice = NoticePanel()
         self.notice_text = self.notice.text
         self.notice.hide()
         middle.addWidget(self.notice)
         middle.addWidget(self._build_task_card())
         lay.addLayout(middle)
+        lay.addSpacing(12)
+        lay.addLayout(self._build_detail(), 1)
+        lay.addSpacing(16)
+        lay.addLayout(self._build_buttons())
+        return view
 
-        lay.addSpacing(18)
+    def _build_detail(self):
+        """작업 카드 아래: 이 단계에서 하는 일(쉬는 중)이나 기록(진행 중, 멈춘 뒤). 오른쪽 '기록 보기'로 언제든 바꾼다."""
+        lay = QVBoxLayout()
+        lay.setSpacing(8)
+        row = QHBoxLayout()
         self.log_label = named_label("sectionLabel")
-        lay.addWidget(self.log_label)
-        lay.addSpacing(8)
+        row.addWidget(self.log_label)
+        row.addStretch(1)
+        self.log_button = make_button("", "link")
+        self.log_button.clicked.connect(lambda _=False: self.show_log(not self.log_open))
+        row.addWidget(self.log_button)
+        lay.addLayout(row)
         self.log = LogView()
         self.log.setObjectName("log")
         self.log.setReadOnly(True)
         self.log.setMaximumBlockCount(20000)
         self.log.setFont(ui_font(SIZE_SMALL + 1))
-        lay.addWidget(self.log, 1)
-        lay.addSpacing(16)
-        lay.addLayout(self._build_buttons())
-        return view
+        about, inner = plain_scroll()
+        self.about = AboutPanel()
+        QVBoxLayout(inner).addWidget(self.about)
+        inner.layout().setContentsMargins(0, 0, 0, 0)
+        self.detail = QStackedWidget()
+        self.detail.addWidget(about)
+        self.detail.addWidget(self.log)
+        self.detail.setMinimumHeight(64)  # 할 일이 길면 기록이 자리를 내준다
+        lay.addWidget(self.detail, 1)
+        return lay
+
+    def show_log(self, on):
+        self.log_open = on
+        self._update_detail()
+
+    def _update_detail(self):
+        step = self.building or (None if self.flow_finished and not self.worker else
+                                 core.STEP_NAMES[self.last_step] if self.last_step is not None else self.idle_target)
+        self.about.set_lines(t(f"steps.{step}.about") if step else t("main.finished_about"))
+        self.detail.setCurrentIndex(1 if self.log_open else 0)
+        self.log_label.setText(t("main.section_log") if self.log_open else t("main.section_about") if step else t("main.section_after"))
+        self.log_button.setText(t("main.log_hide") if self.log_open else t("main.log_show"))
 
     def _build_task_card(self):
-        """작업 카드: 왼쪽에 지금 작업(없으면 단계) 이름, 오른쪽에 다운로드면 속도·남은 시간, 진행률을 아는 작업이면
-        크기·속도·남은 시간, 아니면 경과 시간. 아래 얇은 막대는 작업 진행률(모르면 경과 / 예상, 최대 90%)이다."""
-        self.task_card = card("taskCard")
+        """작업 카드(실행 중에만): 왼쪽에 지금 작업(없으면 단계) 이름, 오른쪽에 다운로드면 속도·남은 시간, 진행률을 아는 작업이면
+        크기·속도·남은 시간, 아니면 경과 시간. 아래 막대는 작업 진행률(모르면 경과 / 예상, 최대 90%)이다."""
+        self.task_card = QWidget()
+        self.task_card.hide()
         lay = QVBoxLayout(self.task_card)
-        lay.setContentsMargins(16, 14, 16, 14)
+        lay.setContentsMargins(0, 0, 0, 0)
         lay.setSpacing(10)
         row = QHBoxLayout()
         row.setSpacing(12)
@@ -628,60 +653,53 @@ class MainWindow(QMainWindow):
         self.task_label.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
         row.addWidget(self.task_label, 1)
         self.task_info = named_label("taskInfo")
-        self.task_info.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
         row.addWidget(self.task_info)
         lay.addLayout(row)
-        self.task_bar = progress_bar("", 6)
+        self.task_bar = progress_bar("", 10)
         lay.addWidget(self.task_bar)
         return self.task_card
 
     def _build_buttons(self):
-        """아래: 왼쪽에 '초기화'(빨간 글자)와 '이전', 오른쪽에 '다음'. '다음'(파랑)은 쉬는 중에 체크포인트의 다음 단계
-        하나를 하고 멈춘다. 진행 중에는 같은 버튼이 '멈춤'(연빨강)이 된다. 기기에 쓰는 중이라 못 누르면 왼쪽에 이유를 적는다.
-        '초기화'와 '이전'은 쉬는 중에만 눌린다. 이전은 체크포인트의 다음 단계를 하나 앞으로 옮기고(기기에는 쓰지 않는다),
+        """아래 버튼 둘(TDS의 BottomCTA): 왼쪽 회색 '이전', 나머지 폭을 다 쓰는 파란 '다음'. '다음'은 쉬는 중에 체크포인트의 다음 단계
+        하나를 하고 멈춘다. 진행 중에는 같은 버튼이 '멈춤'(연빨강)이 된다. 기기에 쓰는 중이라 못 누르면 위에 이유를 적는다.
+        위쪽의 '초기화'와 '이전'은 쉬는 중에만 눌린다. 이전은 체크포인트의 다음 단계를 하나 앞으로 옮기고(기기에는 쓰지 않는다),
         초기화는 진행 기록을 지울지 묻고 시작 화면으로 간다."""
+        lay = QVBoxLayout()
+        lay.setSpacing(8)
+        self.stop_hint = HintLabel(Qt.AlignHCenter)
+        lay.addWidget(self.stop_hint)
         buttons = QHBoxLayout()
-        buttons.setSpacing(10)
-        self.reset_button = make_button("", "ghostDanger")
-        buttons.addWidget(self.reset_button)
-        self.back_button = make_button("")
+        buttons.setSpacing(8)
+        self.back_button = cta_button("")
+        self.back_button.setMinimumWidth(112)
         buttons.addWidget(self.back_button)
-        buttons.addStretch(1)  # 안내가 비어 숨어도 버튼이 늘어나지 않고 양 끝에 붙는다
-        self.stop_hint = HintLabel(Qt.AlignRight)
-        buttons.addWidget(self.stop_hint)
-        self.action_button = make_button("", "primary")
-        self.action_button.setMinimumHeight(50)
+        self.action_button = cta_button("", "primary")
         self.next_text = ""  # 쉬는 중에 버튼에 쓸 '다음: N. 제목'
-        buttons.addWidget(self.action_button)
-        return buttons
+        buttons.addWidget(self.action_button, 1)
+        lay.addLayout(buttons)
+        return lay
 
     def _build_builds_page(self):
-        """'ROM 빌드' 메뉴: 만든 빌드 카드 목록(이름, 태그, 판·옵션·시각, '폴더'), 빌드 폴더 경로, 오른쪽 아래 '새로 빌드'."""
+        """'ROM 빌드' 메뉴: 만든 빌드 카드 목록(이름, 태그, 판·옵션·시각, '폴더'), 빌드 폴더 경로, 아래 '새로 빌드'."""
         page = QWidget()
         lay = QVBoxLayout(page)
-        lay.setContentsMargins(36, 32, 36, 28)
+        lay.setContentsMargins(0, 12, 0, 0)
         lay.setSpacing(0)
-        index, self.builds_title, _, self.builds_sub = self._build_head(lay)
-        index.hide()
-        scroll = QScrollArea()
-        scroll.setObjectName("builds")
-        scroll.setWidgetResizable(True)
-        scroll.setFrameShape(QFrame.NoFrame)
-        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-        inner = QWidget()
-        inner.setObjectName("buildsInner")
+        self.builds_title = named_label("stepTitle")
+        lay.addWidget(self.builds_title)
+        lay.addSpacing(4)
+        self.builds_sub = wrap_label("", "stepSub")
+        lay.addWidget(self.builds_sub)
+        lay.addSpacing(20)
+        scroll, inner = plain_scroll()
         self.builds_list = QVBoxLayout(inner)
         self.builds_list.setContentsMargins(0, 0, 0, 0)
         self.builds_list.setSpacing(8)
-        scroll.setWidget(inner)
         lay.addWidget(scroll, 1)
         lay.addSpacing(16)
-        row = QHBoxLayout()
-        row.addStretch(1)
-        self.new_build_button = make_button("", "primary")
+        self.new_build_button = cta_button("", "primary")
         self.new_build_button.clicked.connect(lambda _=False: self.start("build"))
-        row.addWidget(self.new_build_button)
-        lay.addLayout(row)
+        lay.addWidget(self.new_build_button)
         self.build_cards = []
         return page
 
@@ -689,14 +707,14 @@ class MainWindow(QMainWindow):
         """지금 언어로 고정 문구를 다시 쓴다. 기록에 이미 쓴 줄은 그대로 둔다."""
         self.setWindowTitle(t("main.window_title"))
         self.brand_label.setText(t("main.brand"))
-        self.brand_sub.setText(t("main.brand_sub"))
         self.overall_label.setText(t("main.section_progress"))
         self.overall_bar.setAccessibleName(t("main.section_progress"))
+        self.install_button.setText(t("main.install_tab"))
+        self.update_button.setText(core.step_title(core.UPDATE))
         self.menu_button.setText(t("main.builds_menu"))
         self.notice.setAccessibleName(t("main.section_notice"))
         self.notice.title.setText(t("main.section_notice"))
         self.task_bar.setAccessibleName(t("main.section_task"))
-        self.log_label.setText(t("main.section_log"))
         self.log.setAccessibleName(t("main.section_log"))
         self.reset_button.setText(t("main.reset_button"))
         self.builds_title.setText(t("main.builds_menu"))
@@ -705,6 +723,7 @@ class MainWindow(QMainWindow):
         if self.building:
             self._show_build_head()
         self.start_page.retranslate()
+        self._update_detail()
         self.update_buttons()
 
     def _connect(self):
@@ -745,8 +764,8 @@ class MainWindow(QMainWindow):
             return
         apply_theme(QApplication.instance())
         self.step_list.viewport().update()
-        self.notice.update()
-        self.menu_button.update()
+        for part in (self.notice, self.about, self.stage, self.start_page.stage, self.install_button, self.update_button, self.menu_button):
+            part.update()
 
     # 대기 화면
     last_overall = None
@@ -765,35 +784,64 @@ class MainWindow(QMainWindow):
         if self.flow_finished:
             self.last_overall = None
             self.progress_value = 1.0
+            self._show_steps(True)
             self.step_index.hide()
             self.step_title.setText(t("main.finished_all"))
-            self.step_sub.setText("")
+            self.step_sub.setText(t("main.finished_sub"))
             self.eta_label.setText(t("main.finished_at", when=flow.state.get("finished_at")))
             self._update_progress()
             self.next_text = t("main.restart_button")  # 다 마치면 '처음으로'가 된다
         else:
+            self._show_steps(True)
             flow.report_overall(target)
             self.next_text = t("main.next_button", **step_words(target))
-        self._show_idle_task()
+        self.task_card.hide()
+        self._update_detail()
         if not self.log.toPlainText().strip():
             self.on_log(t("guide.usage"), "say")
             self.guide_shown = True
         self.refresh_builds(flow)
         self.update_buttons()
 
-    def _show_idle_task(self):
-        """쉬는 중의 작업 카드: 방금 마친 단계가 있으면 그 문구와 걸린 시간(막대 가득), 없으면 '다음'을 누르라는 안내."""
-        if self.flow_finished:
-            label, info, value = t("main.finished_all"), "", 1.0
+    def _show_steps(self, on):
+        """단계 표시와 전체 진행률. 단계가 아닌 일(업데이트, 빌드)이 도는 동안은 숨긴다."""
+        for part in (self.step_list, self.step_index, self.overall_label, self.overall_bar, self.overall_pct):
+            part.setVisible(on)
+
+    def _update_stage(self):
+        """왼쪽 단말 그림을 지금 상태로 바꾼다: 진행, 할 일, 완료, 멈춤, 쉬는 중, 빌드 목록."""
+        show = self.stage.show_state
+        if self.worker and self.acting:
+            show("act", t("stage.act"), t("stage.act_text"), action=action_of(self.notice_action))
+        elif self.worker:
+            clock = self.task_clock if self.current_task else self._run_clock()
+            seconds = int(time.monotonic() - clock[0]) if clock else 0
+            known = self.task_fraction is not None
+            big = f"{self.task_fraction * 100:.0f}%" if known else f"{seconds // 60:02d}:{seconds % 60:02d}"
+            alone = self.building == core.BUILD or (not self.building and self.last_step == 0)  # 단말을 쓰지 않는 일
+            text = "stage.write_text" if not self.cancellable else "stage.alone_text" if alone else "stage.run_text"
+            show("run", t("stage.run"), t(text), level=self.task_value,
+                 big=big, small="" if known else t("stage.elapsed"))
+        elif self.work_stack.currentWidget() is self.builds_page:
+            show("idle", t("stage.builds", count=self.menu_button.count), glyph="layers")
+        elif self.last_status in ("stopped", "error"):
+            show("fail", t(f"main.finished_title.{self.last_status}"), t("stage.fail_text"), glyph="alert")
+        elif self.flow_finished:
+            show("done", t("main.finished_title"), t("stage.done_text"), glyph="home")
         elif self.last_done:
-            (label, info), value = self.last_done, 1.0
+            show("done", *self.last_done, glyph="check")
+        elif self.idle_target:
+            words = step_words(self.idle_target)
+            show("idle", t("stage.idle"), t("main.task_ready"), big=str(words["number"]), small=words["title"])
+
+    def _motion(self, on):
+        """단말 그림과 지금 단계의 고리를 움직인다. 움직임을 끄면 멈춘 그림이다."""
+        if on and motion_allowed():
+            self.pulse_timer.start()
         else:
-            label, info, value = t("main.task_ready"), "", 0.0
-        self.task_label.setText(label)
-        self.task_label.setToolTip(label)
-        self.task_info.setText(info)
-        self.task_info.setToolTip("")
-        self.task_bar.setValue(round(value * 1000))
+            self.pulse_timer.stop()
+            self.step_list.itemDelegate().level = 1.0
+            self.stage.advance(None)
 
     def update_buttons(self):
         """쉬는 중이면 '다음', 진행 중이면 '멈춤'으로 버튼 하나의 글자, 색, 활성 여부를 바꾼다.
@@ -817,12 +865,15 @@ class MainWindow(QMainWindow):
         self.back_button.setText(t("main.back_button"))
         self.back_button.setEnabled(not running and self.back_target() is not None)
         self.reset_button.setEnabled(not running)
-        self.menu_button.setEnabled(not running or bool(self.building))
+        self.install_button.setEnabled(not self.building)
+        self.menu_button.setEnabled(not running or self.building == core.BUILD)
+        self.update_button.setEnabled(not running or self.building == core.UPDATE)
         self.new_build_button.setEnabled(not running)
         self.menu_button.setAccessibleName(t("main.builds_menu.count", count=self.menu_button.count))
         writing = running and not self.cancellable
         button.setToolTip(t("main.stop_button.writing") if writing else "")
         self.stop_hint.setText(t("main.stop_button.writing") if writing else "")
+        self._update_stage()
 
     def on_action(self):
         if self.worker:
@@ -838,9 +889,22 @@ class MainWindow(QMainWindow):
         if not self.worker:
             self.reset_to_start()
 
+    def on_update(self):
+        """'단말 업데이트' 메뉴: 바로 시작한다. 첫 질문이 하는 일을 알리고 그만둘 수 있게 한다. 도는 중이면 표시만 되돌린다."""
+        if self.worker:
+            self._mark_menu(self.building)
+        else:
+            self.start(core.UPDATE)
+
+    def _mark_menu(self, name):
+        """위쪽 탭에서 지금 보는 것(core.JOBS의 이름)을 표시한다. 빈 글이면 설치 단계를 보는 중이다."""
+        self.install_button.setChecked(not name)
+        self.update_button.setChecked(name == core.UPDATE)
+        self.menu_button.setChecked(name == core.BUILD)
+
     # 'ROM 빌드' 메뉴
     def refresh_builds(self, flow=None):
-        """빌드 목록과 레일 배지를 산출물 폴더의 builds/에서 다시 읽는다."""
+        """빌드 목록과 탭의 숫자를 산출물 폴더의 builds/에서 다시 읽는다."""
         flow = flow or self._idle_flow()
         root = flow.out_root()
         rows = archive.releases(root)
@@ -895,30 +959,28 @@ class MainWindow(QMainWindow):
         if self.worker and not self.building:
             self.menu_button.setChecked(False)
             return
-        self.menu_button.setChecked(True)
-        self.step_list.itemDelegate().menu = True
-        self.step_list.viewport().update()
+        self._mark_menu(self.building or core.BUILD)
         self.stack.setCurrentWidget(self.main_page)
         if self.building:
             self.work_stack.setCurrentWidget(self.work_view)
             return
         self.refresh_builds()
         self.work_stack.setCurrentWidget(self.builds_page)
+        self._update_stage()
         if self.new_build_button.isEnabled():
             self.new_build_button.setFocus()
 
     def show_install(self):
         """설치 단계 진행 화면으로 돌아온다. 빌드가 도는 동안은 빌드 화면을 그대로 둔다."""
+        self._mark_menu(self.building)
         if self.building:
             return
-        self.menu_button.setChecked(False)
-        self.step_list.itemDelegate().menu = False
-        self.step_list.viewport().update()
         self.work_stack.setCurrentWidget(self.work_view)
+        self._update_stage()
 
     def _show_build_head(self):
-        """빌드하는 중 진행 화면의 머리: 배지 없이 하는 일과 설명."""
-        self.step_index.hide()
+        """빌드하는 중 진행 화면의 머리: 단계 표시 없이 하는 일과 설명."""
+        self._show_steps(False)
         self.step_title.setText(core.step_title(self.building))
         self.step_sub.setText(t("main.builds_running_sub") if self.building == core.BUILD else core.step_detail(self.building))
 
@@ -998,6 +1060,8 @@ class MainWindow(QMainWindow):
             return
         core.State(core.STATE_PATH).clear()
         self.last_done = None
+        self.last_status = ""
+        self.log_open = False
         self.log.clear()
         self.events.clear()  # 터미널 attach에 지운 기록이 다시 나오지 않게
         self.notice.hide()
@@ -1016,7 +1080,7 @@ class MainWindow(QMainWindow):
         return dialog.choice == "yes"
 
     def start(self, mode, step=None):
-        """mode build는 'ROM 빌드' 메뉴의 새 빌드, 나머지는 설치 단계다(next는 '다음')."""
+        """mode build는 'ROM 빌드' 메뉴의 새 빌드, update는 '단말 업데이트' 메뉴, 나머지는 설치 단계다(next는 '다음')."""
         if self.continue_dialog is not None:  # 터미널에서 시작하면 열려 있던 '계속' 질문은 닫는다
             self.continue_dialog.done(0)
         self.show_main()
@@ -1027,6 +1091,8 @@ class MainWindow(QMainWindow):
         self.step_clock = None
         self.run_clock = time.monotonic()
         self.last_done = None
+        self.last_status = ""
+        self.acting = False
         self._clear_task(None, "")
         self.notice.hide()
         self._update_snapshot(notice="")
@@ -1042,6 +1108,9 @@ class MainWindow(QMainWindow):
         self.worker.start()
         self.tick_timer.start()
         self.eta_label.setText("")
+        self.task_card.show()
+        self.show_log(True)
+        self._motion(True)
         self._update_task()
         self.update_buttons()
 
@@ -1056,6 +1125,10 @@ class MainWindow(QMainWindow):
         전부 완료, 멈춤, 오류일 때만 대화상자를 띄운다."""
         self.worker.wait()
         self.worker = None
+        self.last_status = status
+        self.acting = False
+        self.log_open = status in ("stopped", "error")  # 멈췄으면 까닭이 적힌 기록을 그대로 보여 준다
+        self.notice.hide()
         was_building, self.building = self.building, ""
         self.tick_timer.stop()
         if status == "step" and self.run_clock is not None:
@@ -1066,9 +1139,10 @@ class MainWindow(QMainWindow):
         self._update_snapshot(task=None)
         self.on_log(message, "heading" if status in ("step", "done", "built") else "warn")
         self.events.add("finished", f"{status}: {message}")
-        self.step_index.show()
         self.refresh_idle()
-        if was_building:
+        if was_building == core.UPDATE:
+            self.show_install()
+        elif was_building:
             self.show_builds()
         if status in ("step", "built") or not (self.server is None or self.isVisible()):
             return
@@ -1106,9 +1180,11 @@ class MainWindow(QMainWindow):
             self.append_output(text)
             return
         if kind == "notice":
-            set_linked_text(self.notice_text, text)
+            self.notice.set_text(text)
             self.notice.show()
             self._update_snapshot(notice=text)
+            self.acting, self.notice_action = True, text
+            self._update_stage()
         fmt = QTextCharFormat()
         color = {"warn": "red_ink", "notice": "amber_ink", "heading": "accent_ink"}.get(kind)
         if color:
@@ -1147,7 +1223,7 @@ class MainWindow(QMainWindow):
         self.log.ensureCursorVisible()
 
     def on_steps(self, states, current, idle=False):
-        if self.building:  # 빌드는 설치 단계가 아니다. 레일은 쉬는 중 그대로('다음' 단계 표시) 둔다.
+        if self.building:  # 빌드는 설치 단계가 아니다. 단계 표시는 쉬는 중 그대로('다음' 단계 표시) 둔다.
             states, current, idle = {**states, **{s: "pending" for s, v in states.items() if v == "running"}}, \
                 self.idle_target, True
         shown = {}
@@ -1167,15 +1243,12 @@ class MainWindow(QMainWindow):
             item.setData(Qt.AccessibleTextRole, f"{i + 1}. {title}, {state_label(state) or t('main.state_pending')}")
         self._update_snapshot(steps=shown, current=current)
         self.step_list.viewport().update()
-        running = "running" in shown.values()
-        if running and motion_allowed():
-            self.pulse_timer.start()
-        else:
-            self.pulse_timer.stop()
-            self.step_list.itemDelegate().level = 1.0
+        self._motion("running" in shown.values() or self.worker is not None)
 
     def _pulse(self):
-        """진행 중 LED를 1.6초 주기로 은은하게 밝혔다 줄인다. 그 칸만 다시 그린다."""
+        """지금 단계의 고리를 1.6초 주기로 은은하게 밝혔다 줄이고(그 칸만 다시 그린다) 단말 그림을 움직인다."""
+        if self.stage.moving():
+            self.stage.advance(time.monotonic())
         delegate = self.step_list.itemDelegate()
         delegate.level = 0.5 + 0.5 * math.cos(time.monotonic() * 2 * math.pi / 1.6)
         for i in range(self.step_list.count()):
@@ -1189,7 +1262,7 @@ class MainWindow(QMainWindow):
         self._update_task()
 
     def _update_progress(self):
-        """레일의 전체 진행 막대. 단계를 시작할 때의 전체 비율에 이 단계 몫(단계 예상 / 전체 예상)만큼 더한다.
+        """제목 위의 전체 진행 막대. 단계를 시작할 때의 전체 비율에 이 단계 몫(단계 예상 / 전체 예상)만큼 더한다.
         단계 안의 진행은 작업 진행도, 모르면 지난 시간 / 예상(최대 0.9)이다. 한 단계 안에서는 줄어들지 않는다.
         빌드 중에는 설치 단계가 움직이지 않으므로 쉬는 중의 값 그대로다."""
         value = self.progress_value
@@ -1242,6 +1315,7 @@ class MainWindow(QMainWindow):
         run = self._run_clock()
         left = run[1] - (now - run[0]) if run and run[1] else 0
         self.eta_label.setText(t("main.eta_remaining", duration=runner.fmt_dur(math.ceil(left))) if left >= 1 else "")
+        self._update_stage()
 
     def on_overall(self, fraction, index, elapsed, step_eta, total_eta):
         if self.building:  # 빌드 중에는 설치 단계의 머리를 바꾸지 않는다
@@ -1251,7 +1325,7 @@ class MainWindow(QMainWindow):
         count = len(core.STEP_NAMES)
         step = core.STEP_NAMES[index]
         self.step_index.setText(t("main.step_index", number=index + 1, count=count))
-        self.step_index.show()
+        self._show_steps(True)
         self.step_title.setText(core.step_title(step))
         self.step_sub.setText(core.step_detail(step))
         if self.worker and (self.step_clock is None or new_step):
@@ -1259,6 +1333,7 @@ class MainWindow(QMainWindow):
         if new_step or not self.worker:
             self.progress_value = fraction
         self.last_step = index
+        self._update_detail()
         self._update_progress()
         if self.worker:
             self._update_task()
@@ -1292,6 +1367,8 @@ class MainWindow(QMainWindow):
         if label != self.current_task:
             self.on_task_start(label, 0, "")
         self.task_fraction = fraction
+        if fraction is not None:  # 사람이 할 일을 마쳐 작업이 나아가기 시작했다
+            self.acting = False
         remaining = eta is not None and t("main.task_remaining", duration=runner.fmt_dur(eta))
         if self.current_kind == "download":
             # 다운로드: 파일 이름은 왼쪽 라벨, 오른쪽에는 속도와 남은 시간만.

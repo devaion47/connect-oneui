@@ -15,8 +15,6 @@ import android.view.View;
 import android.view.WindowInsets;
 import android.widget.Switch;
 
-import kr.npay.connect.look.Page;
-
 import java.net.URL;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -43,17 +41,13 @@ public final class UpdateActivity extends Activity implements Screen.Actions {
         updater = Updater.of(this);
         getWindow().setHideOverlayWindows(true);  // 다른 앱이 설치 단추를 가릴 수 없게 한다
         setContentView(R.layout.update);
-        View page = findViewById(R.id.page), back = findViewById(R.id.back);
+        View page = findViewById(R.id.page);
         screen = new Screen(page, this);
         page.setOnApplyWindowInsetsListener((view, insets) -> {
             Insets i = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
             view.setPadding(i.left, i.top, i.right, i.bottom);
             return WindowInsets.CONSUMED;
         });
-        back.setOnClickListener(v -> finish());
-        boolean isPane = !isInMultiWindowMode() && getWindowManager().getCurrentWindowMetrics().getBounds().width()
-                < getWindowManager().getMaximumWindowMetrics().getBounds().width();
-        if (isPane) ((Page) page).hideBack();  // 가로 화면의 설정은 목록 옆에 이 화면을 보여 준다
         Switch auto = findViewById(R.id.auto);
         auto.setChecked(updater.saved.getBoolean("auto", true));
         auto.setOnCheckedChangeListener((v, on) -> updater.saved.edit().putBoolean("auto", on).apply());

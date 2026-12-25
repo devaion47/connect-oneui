@@ -1,0 +1,15 @@
+{
+  "stage.act": "할 일이 있어요",
+  "stage.act_text": "오른쪽 안내를 따라 해 주세요.",
+  "stage.alone_text": "단말은 아직 연결하지 않아도 돼요.",
+  "stage.builds": "만들어 둔 빌드 {count}개",
+  "stage.done_text": "One UI 9를 쓸 수 있어요.",
+  "stage.elapsed": "지난 시간",
+  "stage.fail_text": "기록에서 까닭을 확인하고 다시 해 주세요.",
+  "stage.idle": "시작할 준비가 됐어요",
+  "stage.run": "진행하고 있어요",
+  "stage.run_text": "케이블과 어댑터는 그대로 두세요.",
+  "stage.start": "Connect One UI",
+  "stage.start_text": "Npay Connect 설치 도우미",
+  "stage.write_text": "단말에 쓰고 있어요. 어댑터와 케이블을 뽑지 마세요."
+}

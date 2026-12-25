@@ -7,7 +7,6 @@
         "/system/product/app/Chrome",
         "/system/product/app/Duo",
         "/system/product/app/Gmail2",
-        "/system/product/app/GoogleCalendarSyncAdapter",
         "/system/product/app/Maps",
         "/system/product/app/YouTube",
         "/system/product/priv-app/Messages",
@@ -43,12 +42,9 @@
       ]
     },
     {
-      "reason": "삼성 카메라 HAL이 있어야 하는 카메라 앱과 그 자료",
+      "reason": "삼성 카메라 HAL이 있어야 하는 카메라 앱(/system/cameradata와 /system/saiv는 사진·동영상 편집기도 쓰므로 남긴다)",
       "paths": [
-        "/system/app/BGMProvider",
-        "/system/cameradata",
-        "/system/priv-app/SamSungCamera",
-        "/system/saiv"
+        "/system/priv-app/SamSungCamera"
       ]
     },
     {
@@ -77,9 +73,6 @@
     {
       "reason": "전화나 다른 삼성 기기가 있어야 하는 연결 기능과 홍보 앱(스토어에서 받을 수 있는 것 포함)",
       "paths": [
-        "/system/app/AllShareAware",
-        "/system/app/AllshareMediaShare",
-        "/system/app/DAAgent",
         "/system/app/DailyBoard",
         "/system/app/Fast",
         "/system/app/GearManagerStub",
@@ -127,7 +120,6 @@
         "/system/priv-app/DiagMonAgent97",
         "/system/priv-app/FotaAgent",
         "/system/priv-app/OMCAgent5",
-        "/system/priv-app/SCPMAgent",
         "/system/priv-app/SDMConfig",
         "/system/priv-app/SOAgent77",
         "/system/priv-app/WarrantyCare"

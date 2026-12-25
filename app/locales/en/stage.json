@@ -1,0 +1,15 @@
+{
+  "stage.act": "Your turn",
+  "stage.act_text": "Follow the instructions on the right.",
+  "stage.alone_text": "You don't need to connect the terminal yet.",
+  "stage.builds": "Saved builds: {count}",
+  "stage.done_text": "One UI 9 is ready to use.",
+  "stage.elapsed": "Elapsed",
+  "stage.fail_text": "Check the log for the reason, then try again.",
+  "stage.idle": "Ready to start",
+  "stage.run": "Working on it",
+  "stage.run_text": "Leave the cable and adapter as they are.",
+  "stage.start": "Connect One UI",
+  "stage.start_text": "Setup for Npay Connect",
+  "stage.write_text": "Writing to the terminal. Do not unplug the adapter or the cable."
+}

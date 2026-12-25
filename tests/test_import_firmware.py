@@ -294,6 +294,13 @@ class AppListTest(unittest.TestCase):
         for path in paths:  # 합친 뒤의 경로다. /product와 /system_ext는 링크라 그 아래에서는 찾지 못한다
             self.assertRegex(path, r"^/(system|prism|optics)(/\w[^/]*)+$")
 
+    def test_partners_of_kept_apps_stay(self):
+        """남긴 앱이 이름이나 경로로 부르는 것. 빼면 메뉴는 보이는데 동작하지 않는다(퀵 셰어가 그랬다)."""
+        for path in ("/system/app/AllShareAware", "/system/app/AllshareMediaShare", "/system/app/BGMProvider", "/system/app/DAAgent",
+                     "/system/cameradata", "/system/saiv", "/system/priv-app/SCPMAgent",
+                     "/system/product/app/GoogleCalendarSyncAdapter"):
+            self.assertNotIn(path, imp.dropped())
+
 
 if __name__ == "__main__":
     unittest.main()
