@@ -1,3 +1,4 @@
+import contextlib
 import json
 import subprocess
 import sys
@@ -378,6 +379,19 @@ class BackupCheck(unittest.TestCase):
         (self.folder / "stock-vbmeta_a.bin").write_bytes(b"AVB0".ljust(256, b"\1"))
         with self.assertRaisesRegex(ValueError, "stock-vbmeta_a.bin"):
             self.check()
+
+    def test_backup_made_after_another_rom_is_accepted(self):
+        """fastboot가 켠 검증 끄기 비트(1, 2)는 받아들이고, 모르는 비트가 있으면 손상된 것으로 본다."""
+        import hashlib
+        sums = (self.folder / "SHA256SUMS").read_text()
+        for flags, fine in ((0, True), (2, True), (3, True), (4, False), (0x01010101, False)):
+            with self.subTest(flags):
+                data = b"AVB0".ljust(120, b"\0") + flags.to_bytes(4, "big") + bytes(132)
+                (self.folder / "stock-vbmeta_a.bin").write_bytes(data)
+                (self.folder / "SHA256SUMS").write_text("".join(
+                    f"{hashlib.sha256(data).hexdigest()}  stock-vbmeta_a.bin\n" if "vbmeta" in line else line for line in sums.splitlines(True)))
+                with contextlib.nullcontext() if fine else self.assertRaisesRegex(ValueError, "순정 vbmeta_a"):
+                    self.check()
 
     def test_user_image_size_still_checked(self):
         with (self.folder / "emmc_user_full.bin").open("r+b") as f:

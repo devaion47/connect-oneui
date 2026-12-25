@@ -595,6 +595,17 @@ class FlowTest(unittest.TestCase):
             self.assertEqual(flow.ask_install_action(), "update")
             self.assertEqual((defaults, i18n.t("install.update.unknown") in flow.ui.lines), ([1 if warned else 0], warned))
 
+    def test_backup_made_after_another_rom_warns(self):
+        """다른 ROM 위에서 받은 백업이면 설치는 하되, 순정으로 되돌릴 수 없다고 알린다."""
+        for flags, warned in ((0, False), (3, True)):
+            for action, text in (("install", "backup.other_rom"), ("restore", "install.restore.other_rom")):
+                with self.subTest(flags=flags, action=action):
+                    flow, _ = self.install_flow({}, [])
+                    (Path(flow.session) / "stock-vbmeta_a.bin").write_bytes(b"AVB0".ljust(120, b"\0") + flags.to_bytes(4, "big") + bytes(132))
+                    flow.ask_install_action = lambda action=action: action
+                    flow.step_install()
+                    self.assertEqual(i18n.t(text) in flow.ui.lines, warned)
+
     def test_restore_needs_no_build(self):
         """순정으로 되돌릴 때는 빌드를 묻지 않는다. 빌드를 모두 지웠어도 되돌릴 수 있어야 한다."""
         flow, calls = self.install_flow({}, [])

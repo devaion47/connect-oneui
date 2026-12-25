@@ -1,6 +1,7 @@
 {
   "backup.need_dump": "The session has no pre-unlock backup. Run the 'Pre-unlock backup' step first.",
   "backup.no_serial": "The serial number is unknown.",
+  "backup.other_rom": "This backup was made after another ROM, such as LineageOS, had been installed. You can install One UI, but this backup cannot bring back the stock system, only the ROM it was made from. If you have a backup of this terminal in its stock state, choose that folder or zip.",
   "backup.serial.read": "Reading the serial for device.json from fastboot.",
   "backup.stock.exists": "The stock recovery files (lpdump-a.txt, stock-system_a.img, device.json) are already there.",
   "backup.stock.failed": "Couldn't make the stock recovery files.",

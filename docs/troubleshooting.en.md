@@ -48,6 +48,7 @@ The backup and the unlock need direct access to USB, which requires your compute
 | `Backup check failed` | If you have not unlocked yet, back up again to a new folder. If you have, use the backup zip you kept. |
 | `The device's seccfg differs from the saved pre-unlock copy` | You may have chosen another terminal's backup. Nothing was written to the terminal. |
 | `Not unlocked=yes, secure=no` | Unplug the adapter, plug it back in, and press Next to check again. |
+| `Invalid stock vbmeta_a` | An older copy of the tool stops here when the backup was made after another ROM, such as LineageOS, had been installed. Get the tool again and continue. If the message still appears, the backup file is damaged. |
 | `The connected device differs from the one in the session's device.json` | Choose the backup folder or zip of this terminal. |
 
 ## Making the image

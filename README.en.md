@@ -51,7 +51,7 @@ The program goes in `C:\connect-oneui` (`~/connect-oneui` on macOS and Linux). W
 
 The tool always asks before it writes to the terminal, and does not write if the serial number or the backup does not match. You can close the window and continue later. You can also make the image ahead of time, without the terminal, under ROM builds.
 
-Keep the backup zip safe. It is the only way back to stock.
+Keep the backup zip safe. It is the only way back to stock. If you come from another ROM, such as LineageOS, choose the backup made before that ROM was installed. A new backup made now also lets you install One UI, but it cannot bring back stock.
 
 ## Updates
 

@@ -1,6 +1,7 @@
 {
   "backup.need_dump": "세션에 언락 전 백업이 없어요. '언락 전 백업' 단계를 먼저 진행해 주세요.",
   "backup.no_serial": "시리얼을 알 수 없어요.",
+  "backup.other_rom": "순정이 아니라 다른 ROM(LineageOS 등)이 깔린 뒤에 받은 백업이에요. One UI 설치는 할 수 있지만, 이 백업으로는 순정으로 되돌릴 수 없고 백업할 때의 ROM으로만 돌아가요. 이 단말의 순정 상태에서 받아 둔 백업이 있으면 그 폴더나 zip을 골라 주세요.",
   "backup.serial.read": "device.json에 넣을 시리얼을 fastboot에서 읽어요.",
   "backup.stock.exists": "순정 복구 파일(lpdump-a.txt, stock-system_a.img, device.json)이 이미 있어요.",
   "backup.stock.failed": "순정 복구 파일을 만들지 못했어요.",

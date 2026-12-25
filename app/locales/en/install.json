@@ -22,6 +22,7 @@
   "install.restore.done": "Wrote the stock slot A and requested a reboot.",
   "install.restore.failed": "Restore failed. Check the device mode (docs/troubleshooting.md).",
   "install.restore.label": "Restoring stock",
+  "install.restore.other_rom": "This backup holds the ROM that was installed when it was made, such as LineageOS, not the stock system. Continuing goes back to that ROM. If you have a backup of this terminal in its stock state, choose that folder or zip.",
   "install.update.unknown": "This computer has no record of installing One UI 9 on this device. If it has the stock system or another ROM (such as LineageOS), it will not start after 'Update'. Choose 'Install' in that case. This erases the data.",
   "install.write.failed": "{action} failed. Check the device mode (docs/troubleshooting.md)."
 }

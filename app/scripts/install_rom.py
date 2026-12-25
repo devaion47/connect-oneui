@@ -154,7 +154,9 @@ def verify_backups(folder, serial):
     vbmeta = folder / "stock-vbmeta_a.bin"
     with vbmeta.open("rb") as f:
         hdr = f.read(256)
-    require(len(hdr) == 256 and hdr[:4] == b"AVB0" and hdr[120:124] == bytes(4) and
+    # 다른 ROM(LineageOS 등)을 설치한 뒤의 백업이면 fastboot가 켠 검증 끄기 비트(1, 2)가 남아 있다. 설치할 때 어차피 같은 비트를 켜고
+    # 쓰므로 막지 않는다. 순정이 아니라는 안내는 흐름(core.py)이 한다.
+    require(len(hdr) == 256 and hdr[:4] == b"AVB0" and int.from_bytes(hdr[120:124], "big") <= 3 and
             256 + int.from_bytes(hdr[12:20], "big") + int.from_bytes(hdr[20:28], "big")
             <= vbmeta.stat().st_size, t("install_rom.backup.vbmeta"))
     layout = (folder / "lpdump-a.txt").read_text(encoding="utf-8")

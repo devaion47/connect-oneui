@@ -22,6 +22,7 @@
   "install.restore.done": "순정 A 슬롯을 기록하고 재부팅을 요청했어요.",
   "install.restore.failed": "복구에 실패했어요. 기기 모드를 확인해 주세요 (docs/troubleshooting.md).",
   "install.restore.label": "순정 복구",
+  "install.restore.other_rom": "이 백업에는 순정이 아니라 백업할 때 깔려 있던 ROM(LineageOS 등)이 들어 있어요. 계속하면 그 ROM으로 돌아가요. 이 단말의 순정 상태에서 받아 둔 백업이 있으면 그 폴더나 zip을 골라 주세요.",
   "install.update.unknown": "이 컴퓨터로 이 단말에 One UI 9를 설치한 기록이 없어요. 단말에 순정이나 다른 ROM(LineageOS 등)이 깔려 있으면 '업데이트'로는 켜지지 않아요. 그때는 '새로 설치'를 골라 주세요. 데이터는 지워져요.",
   "install.write.failed": "{action}에 실패했어요. 기기 모드를 확인해 주세요 (docs/troubleshooting.md)."
 }

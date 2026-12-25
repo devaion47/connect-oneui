@@ -69,6 +69,13 @@ def has_any(folder, names):
     return folder is not None and any((Path(folder) / n).exists() for n in names)
 
 
+def from_other_rom(folder):
+    """백업이 다른 ROM(LineageOS 등)을 설치한 뒤의 것인지. 그런 ROM은 vbmeta_a의 검증을 끄고 쓰므로 flags가 0이 아니다."""
+    with (Path(folder) / "stock-vbmeta_a.bin").open("rb") as f:
+        head = f.read(124)
+    return head[:4] == b"AVB0" and any(head[120:124])
+
+
 
 class State:
     """체크포인트. 값을 바꿀 때마다 파일에 바로 쓴다."""
@@ -520,6 +527,8 @@ class Flow(Runner, SetupTools):
         s = self.session
         if not has_all(s, BROM_FILES):
             raise Abort(t("backup.need_dump"))
+        if from_other_rom(s):
+            self.ui.warn(t("backup.other_rom"))
         self.serial = self.serial or self.device_serial()
         if has_all(s, STOCK_FILES):
             self.ui.say(t("backup.stock.exists"))
@@ -742,6 +751,8 @@ class Flow(Runner, SetupTools):
             raise Abort(t("install.need_backup"))
         self.take_boot_log()
         action = self.ask_install_action()
+        if from_other_rom(s):
+            self.ui.warn(t("install.restore.other_rom" if action == "restore" else "backup.other_rom"))
         self.ensure_bootloader()
         values = self.probe_device()
         self.ui.say(" · ".join(f"{k}={v}" for k, v in values.items()))
